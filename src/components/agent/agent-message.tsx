@@ -1,0 +1,275 @@
+'use client';
+
+import * as React from 'react';
+import {
+  CheckCircle2,
+  AlertCircle,
+  ChevronDown,
+  ChevronRight,
+  Download,
+  ExternalLink,
+  Copy,
+  Check,
+  PlaySquare,
+  FileCode2,
+  PanelRightOpen,
+} from 'lucide-react';
+import { toast } from 'sonner';
+import type { AgentArtifact, AgentToolStep, ChatMessage } from '@/types';
+import { PERK_MAP } from '@/data/google-perks';
+import { resolveIcon } from '@/lib/icons';
+import { cn, copyToClipboard } from '@/lib/utils';
+import { downloadTextFile } from '@/lib/storage-io';
+import { openExternalUrl } from '@/lib/desktop-bridge';
+import { MarkdownView } from '@/components/ui/markdown-view';
+import { PulseLoader } from '@/components/ui/hub-logo';
+
+interface AgentMessageProps {
+  message: ChatMessage;
+  onOpenCompanion: (url: string, title?: string) => void;
+}
+
+function StepsTrace({ steps }: { steps: AgentToolStep[] }) {
+  const [expanded, setExpanded] = React.useState(false);
+  if (!steps.length) return null;
+
+  const running = steps.some((s) => s.status === 'running');
+  const hasError = steps.some((s) => s.status === 'error');
+
+  return (
+    <div className="mb-3 rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] overflow-hidden">
+      <button
+        type="button"
+        onClick={() => setExpanded((prev) => !prev)}
+        className="w-full flex items-center justify-between gap-2 px-3 py-2 text-[12px] text-[var(--fg-secondary)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
+      >
+        <span className="flex items-center gap-2 min-w-0">
+          {running ? (
+            <PulseLoader size={15} />
+          ) : hasError ? (
+            <AlertCircle className="h-3.5 w-3.5 text-amber-500 shrink-0" />
+          ) : (
+            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
+          )}
+          <span className="truncate font-medium">
+            {running
+              ? `正在调度 ${steps[steps.length - 1].title}…`
+              : `已调度 ${steps.length} 项 Google / MCP 能力`}
+          </span>
+        </span>
+        {expanded ? <ChevronDown className="h-3.5 w-3.5 shrink-0" /> : <ChevronRight className="h-3.5 w-3.5 shrink-0" />}
+      </button>
+
+      {expanded ? (
+        <div className="border-t border-[var(--border)] bg-[var(--surface)] divide-y divide-[var(--border)]">
+          {steps.map((s) => {
+            const perk = PERK_MAP.get(s.perkId);
+            const Icon = resolveIcon(perk?.icon ?? 'Sparkles');
+            return (
+              <div key={s.id} className="px-3 py-2 space-y-1 text-[11px]">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="flex items-center gap-2 min-w-0 text-[var(--fg)] font-medium">
+                    <Icon className="h-3.5 w-3.5 text-[var(--fg-muted)] shrink-0" />
+                    <span className="truncate">{s.title}</span>
+                  </span>
+                  <span
+                    className={cn(
+                      'shrink-0 tabular-nums',
+                      s.status === 'done'
+                        ? 'text-emerald-600 dark:text-emerald-400'
+                        : s.status === 'error'
+                          ? 'text-rose-600 dark:text-rose-400'
+                          : 'text-[var(--accent-fg)]'
+                    )}
+                  >
+                    {s.status === 'running' ? '运行中' : s.durationMs ? `${s.durationMs}ms` : s.status === 'done' ? '完成' : '异常'}
+                  </span>
+                </div>
+                <p className="text-[var(--fg-muted)] pl-5">{s.summary}</p>
+                {s.detail ? (
+                  <pre className="ml-5 mt-1 max-h-28 overflow-auto rounded-lg bg-[var(--surface-muted)] p-2 font-mono text-[10.5px] text-[var(--fg-secondary)] whitespace-pre-wrap">
+                    {s.detail}
+                  </pre>
+                ) : null}
+              </div>
+            );
+          })}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function ArtifactCard({
+  artifact,
+  onOpenCompanion,
+}: {
+  artifact: AgentArtifact;
+  onOpenCompanion: (url: string, title?: string) => void;
+}) {
+  const [copied, setCopied] = React.useState(false);
+
+  if (artifact.type === 'image') {
+    const ext = artifact.mimeType?.includes('jpeg') ? 'jpg' : 'png';
+    return (
+      <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden max-w-lg shadow-sm">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={artifact.dataUrl} alt={artifact.prompt} className="w-full h-auto object-contain bg-black" />
+        <div className="flex items-center justify-between gap-2 px-3.5 py-2 border-t border-[var(--border)] text-[11px]">
+          <span className="truncate text-[var(--fg-muted)]">Nano Banana · {artifact.model ?? '官方生图'}</span>
+          <a
+            href={artifact.dataUrl}
+            download={`nano-banana-${artifact.id}.${ext}`}
+            className="inline-flex items-center gap-1 rounded-lg bg-[var(--surface-muted)] px-2.5 py-1 text-[var(--fg)] hover:bg-[var(--surface-active)] transition-colors shrink-0 font-medium"
+          >
+            <Download className="h-3 w-3" />
+            保存图片
+          </a>
+        </div>
+      </div>
+    );
+  }
+
+  if (artifact.type === 'notebook') {
+    return (
+      <div className="flex items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] px-3.5 py-2.5">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <FileCode2 className="h-4 w-4 text-amber-500 shrink-0" />
+          <div className="min-w-0">
+            <div className="truncate text-xs font-medium text-[var(--fg)]">{artifact.title}</div>
+            <div className="text-[11px] text-[var(--fg-muted)] font-mono">
+              {artifact.filename} · {artifact.cellCount} 个单元格
+            </div>
+          </div>
+        </div>
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => {
+              downloadTextFile(artifact.filename, artifact.ipynbJson, 'application/x-ipynb+json');
+              toast.success(`已下载 ${artifact.filename}`);
+            }}
+            className="inline-flex items-center gap-1 rounded-lg bg-[var(--surface)] border border-[var(--border)] px-2.5 py-1.5 text-[11px] text-[var(--fg)] hover:bg-[var(--surface-hover)] cursor-pointer"
+          >
+            <Download className="h-3 w-3" />
+            下载
+          </button>
+          <button
+            type="button"
+            onClick={() => onOpenCompanion('https://colab.research.google.com', 'Colab')}
+            className="inline-flex items-center gap-1 rounded-lg bg-[var(--accent)] px-2.5 py-1.5 text-[11px] text-white hover:opacity-90 cursor-pointer"
+          >
+            <PanelRightOpen className="h-3 w-3" />
+            打开 Colab
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (artifact.type === 'youtube-card') {
+    return (
+      <div className="flex items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] px-3.5 py-2.5">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <PlaySquare className="h-4 w-4 text-rose-500 shrink-0" />
+          <div className="min-w-0">
+            <div className="truncate text-xs font-medium text-[var(--fg)]">{artifact.title}</div>
+            <div className="truncate text-[11px] text-[var(--fg-muted)]">{artifact.url}</div>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => onOpenCompanion(artifact.url, 'YouTube')}
+          className="inline-flex items-center gap-1 rounded-lg bg-[var(--surface)] border border-[var(--border)] px-2.5 py-1.5 text-[11px] text-[var(--fg)] hover:bg-[var(--surface-hover)] shrink-0 cursor-pointer"
+        >
+          <PanelRightOpen className="h-3 w-3" />
+          侧栏观看
+        </button>
+      </div>
+    );
+  }
+
+  const perk = PERK_MAP.get(artifact.perkId);
+  const Icon = resolveIcon(perk?.icon ?? 'Sparkles');
+
+  return (
+    <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] px-3.5 py-3 space-y-2">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <Icon className="h-4 w-4 text-[var(--accent)] shrink-0" />
+          <span className="truncate text-xs font-medium text-[var(--fg)]">{artifact.title}</span>
+        </div>
+        <div className="flex items-center gap-1.5 shrink-0">
+          {artifact.prompt ? (
+            <button
+              type="button"
+              onClick={() => {
+                void copyToClipboard(artifact.prompt!).then((ok) => {
+                  if (ok) {
+                    setCopied(true);
+                    toast.success('已复制配套 Prompt');
+                    window.setTimeout(() => setCopied(false), 1600);
+                  }
+                });
+              }}
+              className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-[11px] text-[var(--fg-secondary)] hover:bg-[var(--surface-hover)] cursor-pointer"
+            >
+              {copied ? <Check className="h-3 w-3 text-emerald-500" /> : <Copy className="h-3 w-3" />}
+              复制 Prompt
+            </button>
+          ) : null}
+          <button
+            type="button"
+            onClick={() => onOpenCompanion(artifact.url, perk?.shortLabel ?? artifact.title)}
+            className="inline-flex items-center gap-1 rounded-lg bg-[var(--accent)] px-2.5 py-1 text-[11px] font-medium text-white hover:opacity-90 cursor-pointer"
+          >
+            <PanelRightOpen className="h-3 w-3" />
+            {artifact.actionLabel}
+          </button>
+          <button
+            type="button"
+            onClick={() => void openExternalUrl(artifact.url)}
+            className="rounded-lg p-1 text-[var(--fg-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--fg)] cursor-pointer"
+            title="系统浏览器打开"
+          >
+            <ExternalLink className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      </div>
+      {artifact.prompt ? <p className="text-[11px] text-[var(--fg-muted)] line-clamp-2">{artifact.prompt}</p> : null}
+    </div>
+  );
+}
+
+export function AgentMessage({ message, onOpenCompanion }: AgentMessageProps) {
+  if (message.role === 'user') {
+    return (
+      <div className="flex justify-end">
+        <div className="max-w-[78%] rounded-2xl bg-[var(--surface-muted)] border border-[var(--border)] px-4 py-2.5 text-[14px] text-[var(--fg)] whitespace-pre-wrap leading-relaxed">
+          {message.content}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="w-full space-y-2.5">
+      {message.steps && message.steps.length > 0 ? <StepsTrace steps={message.steps} /> : null}
+      {message.artifacts && message.artifacts.length > 0 ? (
+        <div className="space-y-2.5">
+          {message.artifacts.map((art) => (
+            <ArtifactCard key={art.id} artifact={art} onOpenCompanion={onOpenCompanion} />
+          ))}
+        </div>
+      ) : null}
+      {message.content ? (
+        <MarkdownView content={message.content} />
+      ) : message.steps?.some((s) => s.status === 'running') ? null : (
+        <div className="inline-flex items-center gap-2 text-xs text-[var(--fg-muted)] py-1">
+          <PulseLoader size={18} />
+          思考与调度中…
+        </div>
+      )}
+    </div>
+  );
+}

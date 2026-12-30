@@ -1,0 +1,415 @@
+'use client';
+
+import * as React from 'react';
+import {
+  ArrowUp,
+  Square,
+  Plus,
+  Folder,
+  Sparkles,
+  ShieldCheck,
+  ShieldAlert,
+  Shield,
+} from 'lucide-react';
+import {
+  type AgentEngine,
+  type AgentFocusMode,
+  type PermissionMode,
+} from '@/types';
+import { GOOGLE_PERKS, SLASH_INTENTS } from '@/data/google-perks';
+import { useAgentStore } from '@/store/use-agent-store';
+import { resolveIcon } from '@/lib/icons';
+import { cn } from '@/lib/utils';
+import { DropdownSelect, type DropdownOption } from '@/components/ui/dropdown-select';
+
+interface AgentComposerProps {
+  value: string;
+  onChange: (val: string) => void;
+  onSend: (text?: string) => void;
+  onStop?: () => void;
+  loading: boolean;
+  apiModel: string;
+  onApiModelChange: (model: string) => void;
+  centered?: boolean;
+}
+
+function folderLabel(dirPath: string): string {
+  if (!dirPath) return '无工作区';
+  const parts = dirPath.replace(/[\\/]+$/, '').split(/[\\/]/);
+  return parts[parts.length - 1] || dirPath;
+}
+
+const FALLBACK_AGY_MODELS = [
+  { id: 'gemini-4-neon-high', label: 'Gemini Neon (High)' },
+  { id: 'gemini-4-carbon-medium', label: 'Gemini Carbon (Medium)' },
+  { id: 'gemini-4-hydrogen-high', label: 'Gemini Hydrogen (High)' },
+  { id: 'gemini-pro-orchestrator-neon', label: 'Orchestrator (Neon)' },
+  { id: 'claude-sonnet-5-5-high', label: 'Claude Sonnet 5.5 (High)' },
+];
+
+export function AgentComposer({
+  value,
+  onChange,
+  onSend,
+  onStop,
+  loading,
+  apiModel,
+  onApiModelChange,
+  centered,
+}: AgentComposerProps) {
+  const engine = useAgentStore((s) => s.engine);
+  const setEngine = useAgentStore((s) => s.setEngine);
+  const agyModel = useAgentStore((s) => s.agyModel);
+  const setAgyModel = useAgentStore((s) => s.setAgyModel);
+  const agyModels = useAgentStore((s) => s.agyModels);
+  const workspaces = useAgentStore((s) => s.workspaces);
+  const activeWorkspace = useAgentStore((s) => s.activeWorkspace);
+  const setActiveWorkspace = useAgentStore((s) => s.setActiveWorkspace);
+  const permissionMode = useAgentStore((s) => s.permissionMode);
+  const setPermissionMode = useAgentStore((s) => s.setPermissionMode);
+  const agentMode = useAgentStore((s) => s.agentMode);
+  const setAgentMode = useAgentStore((s) => s.setAgentMode);
+  const autoSelectPerks = useAgentStore((s) => s.autoSelectPerks);
+  const setAutoSelectPerks = useAgentStore((s) => s.setAutoSelectPerks);
+
+  const [popover, setPopover] = React.useState<'none' | 'slash' | 'perk'>('none');
+  const textareaRef = React.useRef<HTMLTextAreaElement>(null);
+
+  const modelChoices = agyModels.length > 0 ? agyModels : FALLBACK_AGY_MODELS;
+
+  React.useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(180, Math.max(centered ? 64 : 44, el.scrollHeight))}px`;
+  }, [value, centered]);
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === 'Escape') {
+      setPopover('none');
+      return;
+    }
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      if (!loading && value.trim()) {
+        setPopover('none');
+        onSend();
+      }
+    }
+  };
+
+  const PermIcon =
+    permissionMode === 'full'
+      ? ShieldAlert
+      : permissionMode === 'readonly'
+        ? Shield
+        : ShieldCheck;
+
+  const permOptions: DropdownOption<PermissionMode>[] = [
+    {
+      value: 'full',
+      label: '完全权限',
+      description: '自动执行命令与文件修改',
+      icon: <ShieldAlert className="h-3.5 w-3.5 text-amber-500" />,
+    },
+    {
+      value: 'standard',
+      label: '标准模式',
+      description: '允许编辑，谨慎执行高危命令',
+      icon: <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />,
+    },
+    {
+      value: 'readonly',
+      label: '仅只读',
+      description: '仅分析规划，不改动本机文件',
+      icon: <Shield className="h-3.5 w-3.5 text-zinc-400" />,
+    },
+  ];
+
+  const engineOptions: DropdownOption<AgentEngine>[] = [
+    {
+      value: 'antigravity',
+      label: 'Antigravity',
+      description: '直连本机 agy · 免 API Key',
+    },
+    {
+      value: 'gemini-api',
+      label: 'Gemini API',
+      description: '官方 AI Studio · 含生图/视频',
+    },
+    {
+      value: 'gemini-cli',
+      label: 'Gemini CLI',
+      description: '本地命令行 Agent',
+    },
+  ];
+
+  const focusOptions: DropdownOption<AgentFocusMode>[] = [
+    { value: 'all', label: '全部权益', description: '自由组合开发与创作工具' },
+    { value: 'dev', label: '开发模式', description: '侧重代码、CLI 与 Colab GPU' },
+    { value: 'creator', label: '创作模式', description: '侧重生图、视频与播客脚本' },
+  ];
+
+  const workspaceOptions: DropdownOption<string>[] = workspaces.map((w) => ({
+    value: w,
+    label: folderLabel(w),
+    description: w,
+    icon: <Folder className="h-3.5 w-3.5 text-[var(--fg-muted)]" />,
+  }));
+
+  const agyModelOptions: DropdownOption<string>[] = modelChoices.map((m) => ({
+    value: m.id,
+    label: m.label,
+  }));
+
+  const apiModelOptions: DropdownOption<string>[] = [
+    { value: 'gemini-2.5-pro', label: 'Gemini 2.5 Pro', description: '深度推理与复杂调度' },
+    { value: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash', description: '低延迟高速响应' },
+  ];
+
+  const menuDirection = centered ? 'down' : 'up';
+
+  return (
+    <div className={cn('relative w-full', centered ? 'max-w-[700px] mx-auto' : 'max-w-[760px] mx-auto')}>
+      {/* Above-composer Context Selectors */}
+      {centered ? (
+        <div className="mb-2.5 flex flex-wrap items-center gap-1.5 px-1">
+          <DropdownSelect
+            value={activeWorkspace}
+            onChange={setActiveWorkspace}
+            options={workspaceOptions}
+            direction="down"
+            prefixIcon={<Folder className="h-3.5 w-3.5 text-[var(--fg-muted)]" />}
+            menuClassName="min-w-[240px]"
+          />
+
+          <DropdownSelect
+            value={agentMode}
+            onChange={setAgentMode}
+            options={focusOptions}
+            direction="down"
+            prefixIcon={<Sparkles className="h-3.5 w-3.5 text-[var(--fg-muted)]" />}
+            menuClassName="min-w-[210px]"
+          />
+
+          <button
+            type="button"
+            onClick={() => setAutoSelectPerks(!autoSelectPerks)}
+            className={cn(
+              'ml-1 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11.5px] font-medium transition-colors cursor-pointer',
+              autoSelectPerks
+                ? 'border-[var(--border-strong)] bg-[var(--accent-soft)] text-[var(--fg)]'
+                : 'border-[var(--border)] bg-transparent text-[var(--fg-subtle)] hover:text-[var(--fg)]'
+            )}
+            title="开启后，AI 会根据你的需求自主选择并调用 Nano Banana、YouTube、Colab、NotebookLM、Flow 与本地工具"
+          >
+            <span
+              className={cn(
+                'h-1.5 w-1.5 rounded-full',
+                autoSelectPerks ? 'bg-emerald-500' : 'bg-zinc-400'
+              )}
+            />
+            自动选权益
+          </button>
+        </div>
+      ) : null}
+
+      {/* Popovers */}
+      {popover === 'slash' ? (
+        <div
+          style={{ boxShadow: 'var(--menu-shadow)' }}
+          className="absolute bottom-full left-0 mb-2 w-80 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-1.5 z-30"
+        >
+          <div className="px-2.5 py-1 text-[10px] font-medium text-[var(--fg-subtle)]">
+            快捷调度指令
+          </div>
+          {SLASH_INTENTS.map((item) => (
+            <button
+              key={item.cmd}
+              type="button"
+              onClick={() => {
+                onChange(item.template);
+                setPopover('none');
+                window.setTimeout(() => textareaRef.current?.focus(), 10);
+              }}
+              className="w-full flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
+            >
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 text-xs font-medium text-[var(--fg)]">
+                  <span className="font-mono">{item.cmd}</span>
+                  <span>{item.label}</span>
+                </div>
+                <p className="text-[11px] text-[var(--fg-muted)] truncate">{item.hint}</p>
+              </div>
+            </button>
+          ))}
+        </div>
+      ) : null}
+
+      {popover === 'perk' ? (
+        <div
+          style={{ boxShadow: 'var(--menu-shadow)' }}
+          className="absolute bottom-full left-0 mb-2 w-80 max-h-72 overflow-y-auto rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-1.5 z-30"
+        >
+          <div className="px-2.5 py-1 text-[10px] font-medium text-[var(--fg-subtle)]">
+            提及 Google 权益工具
+          </div>
+          {GOOGLE_PERKS.map((perk) => {
+            const Icon = resolveIcon(perk.icon);
+            return (
+              <button
+                key={perk.id}
+                type="button"
+                onClick={() => {
+                  const snippet = `请使用 ${perk.shortLabel}：`;
+                  onChange(value ? `${value.trimEnd()} ${snippet}` : snippet);
+                  setPopover('none');
+                  window.setTimeout(() => textareaRef.current?.focus(), 10);
+                }}
+                className="w-full flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-left hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
+              >
+                <Icon className="h-3.5 w-3.5 text-[var(--fg-muted)] shrink-0" />
+                <div className="min-w-0">
+                  <div className="text-xs font-medium text-[var(--fg)] truncate">{perk.name}</div>
+                  <div className="text-[10px] text-[var(--fg-muted)] truncate">{perk.description}</div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
+
+      {/* Floating Elevated Composer Card */}
+      <div
+        style={{ boxShadow: 'var(--composer-shadow)' }}
+        className="rounded-[24px] border border-[var(--border)] bg-[var(--surface)] transition-all focus-within:border-[var(--border-strong)]"
+      >
+        <textarea
+          ref={textareaRef}
+          value={value}
+          onChange={(e) => {
+            const v = e.target.value;
+            onChange(v);
+            if (v === '/') setPopover('slash');
+            else if (v.endsWith('@')) setPopover('perk');
+            else if (popover !== 'none' && !v.includes('/') && !v.includes('@')) setPopover('none');
+          }}
+          onKeyDown={handleKeyDown}
+          placeholder={
+            autoSelectPerks
+              ? '直接说出你的目标，AI 会按需自动调度 Google 权益与本机工具…'
+              : engine === 'antigravity'
+                ? '直接交给本机 Antigravity (agy) 执行任务，/ 调用指令，@ 提及权益'
+                : engine === 'gemini-cli'
+                  ? '直接交给本机 Gemini CLI 执行任务…'
+                  : '描述你想要构建或完成的内容，/ 调用指令，@ 提及权益'
+          }
+          className="w-full resize-none bg-transparent px-4 pt-3.5 pb-1.5 text-[14px] text-[var(--fg)] placeholder:text-[var(--fg-subtle)] focus:outline-none leading-relaxed"
+          rows={centered ? 2 : 1}
+        />
+
+        <div className="flex flex-wrap items-center justify-between gap-2 px-3 pb-2.5 pt-1">
+          {/* Left Toolbar: + and rounded Permission dropdown */}
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setPopover(popover === 'slash' ? 'none' : popover === 'perk' ? 'slash' : 'perk')}
+              className="flex h-7 w-7 items-center justify-center rounded-full border border-[var(--border)] text-[var(--fg-secondary)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
+              title="插入 / 指令或 @ 权益"
+            >
+              <Plus className="h-3.5 w-3.5" />
+            </button>
+
+            <DropdownSelect
+              value={permissionMode}
+              onChange={setPermissionMode}
+              options={permOptions}
+              direction={menuDirection}
+              align="left"
+              prefixIcon={
+                <PermIcon
+                  className={cn(
+                    'h-3.5 w-3.5',
+                    permissionMode === 'full'
+                      ? 'text-amber-500'
+                      : permissionMode === 'readonly'
+                        ? 'text-zinc-400'
+                        : 'text-emerald-500'
+                  )}
+                />
+              }
+              menuClassName="min-w-[216px]"
+              title="控制 Agent / Antigravity 是否允许执行命令与修改文件"
+            />
+          </div>
+
+          {/* Right Toolbar: rounded Engine + Model dropdowns + Send/Stop */}
+          <div className="flex items-center gap-1.5">
+            <DropdownSelect
+              value={engine}
+              onChange={setEngine}
+              options={engineOptions}
+              direction={menuDirection}
+              align="right"
+              triggerClassName="border border-[var(--border)] bg-[var(--surface-muted)] text-[var(--fg)] hover:border-[var(--border-strong)]"
+              menuClassName="min-w-[224px]"
+              title="切换执行引擎"
+            />
+
+            {engine === 'antigravity' ? (
+              <DropdownSelect
+                value={agyModel}
+                onChange={setAgyModel}
+                options={agyModelOptions}
+                direction={menuDirection}
+                align="right"
+                triggerClassName="text-[var(--fg-muted)]"
+                menuClassName="min-w-[226px]"
+              />
+            ) : engine === 'gemini-api' ? (
+              <DropdownSelect
+                value={apiModel}
+                onChange={onApiModelChange}
+                options={apiModelOptions}
+                direction={menuDirection}
+                align="right"
+                triggerClassName="text-[var(--fg-muted)]"
+                menuClassName="min-w-[216px]"
+              />
+            ) : null}
+
+            {loading ? (
+              <button
+                type="button"
+                onClick={onStop}
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-rose-500 text-white hover:opacity-90 transition-all cursor-pointer"
+                aria-label="停止"
+                title="停止当前执行"
+              >
+                <Square className="h-3 w-3 fill-current" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                disabled={!value.trim()}
+                onClick={() => {
+                  setPopover('none');
+                  onSend();
+                }}
+                className={cn(
+                  'flex h-8 w-8 items-center justify-center rounded-full transition-all cursor-pointer disabled:cursor-not-allowed',
+                  value.trim()
+                    ? 'bg-[var(--accent)] text-[var(--accent-on)] hover:opacity-90'
+                    : 'bg-[var(--surface-active)] text-[var(--fg-subtle)]'
+                )}
+                aria-label="发送"
+              >
+                <ArrowUp className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
