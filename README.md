@@ -35,6 +35,7 @@
 - [从源码运行与打包](#从源码运行与打包)
 - [常见问题（FAQ）](#常见问题faq)
 - [开源协议（不可商用）与免责声明](#开源协议不可商用与免责声明)
+- [联系作者](#联系作者)
 
 ---
 
@@ -293,3 +294,13 @@ GoogleHub/
 ### 免责声明
 
 GoogleHub 为独立社区开发的非官方桌面工作台，与 Google LLC 及其关联公司无任何隶属、背书或合作关系。文中提及的 Google、Gemini、Antigravity、Colab、NotebookLM、Veo、Flow、YouTube、Google Drive 等名称及商标均归其各自所有者所有。
+
+---
+
+## 联系作者
+
+问题反馈、功能建议或商业授权咨询，欢迎微信扫码联系：
+
+<p>
+  <img src="./docs/wechat-qr.jpg" alt="作者微信二维码" width="240" />
+</p>
