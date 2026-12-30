@@ -35,6 +35,7 @@
 - [从源码运行与打包](#从源码运行与打包)
 - [常见问题（FAQ）](#常见问题faq)
 - [开源协议（不可商用）与免责声明](#开源协议不可商用与免责声明)
+- [欢迎参与贡献与维护](#欢迎参与贡献与维护)
 - [联系作者](#联系作者)
 
 ---
@@ -294,6 +295,19 @@ GoogleHub/
 ### 免责声明
 
 GoogleHub 为独立社区开发的非官方桌面工作台，与 Google LLC 及其关联公司无任何隶属、背书或合作关系。文中提及的 Google、Gemini、Antigravity、Colab、NotebookLM、Veo、Flow、YouTube、Google Drive 等名称及商标均归其各自所有者所有。
+
+---
+
+## 欢迎参与贡献与维护
+
+GoogleHub 刚刚起步，**非常欢迎各位开发者一起参与维护与共建**！无论你是想修 Bug、补功能还是适配新平台，都欢迎直接 Fork 并提交 Pull Request 或提 Issue：
+
+- **平台适配**：macOS / Linux 桌面打包与系统快捷键适配
+- **引擎与工具扩展**：新增更多 Google 权益联动、MCP 工具模板、自动化工作流与插件机制
+- **UI / 交互打磨**：主题细节、快捷指令扩展、国际化（英文 README / 多语言界面）
+- **问题反馈**：遇到任何 Bug、兼容性问题或新点子，欢迎在 [Issues](https://github.com/shuozi-xintiao/GoogleHub/issues) 留言或加下方微信交流
+
+> 提交代码前请先运行 `npx tsc --noEmit` 与 `npm run build` 确保构建通过，并遵守本项目的 [PolyForm Noncommercial License 1.0.0](./LICENSE) 协议。
 
 ---
 
