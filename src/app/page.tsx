@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import {
   Image as ImageIcon,
   PlaySquare,
@@ -33,6 +34,8 @@ import { PerksView } from '@/components/agent/perks-view';
 import { AutomationsView } from '@/components/agent/automations-view';
 import { ArtifactsView } from '@/components/agent/artifacts-view';
 import { SettingsModal } from '@/components/agent/settings-modal';
+import { EcgAmbient } from '@/components/ui/ecg-ambient';
+import { EASE_OUT_EXPO, SPRING_SNAPPY } from '@/lib/motion';
 
 const QUICK_CAPABILITY_PILLS = [
   { label: 'Nano Banana 生图', icon: ImageIcon, prompt: '/生图 极简高质感 16:9 科技封面海报，柔和蓝紫光线，干净无杂字' },
@@ -393,90 +396,158 @@ export default function AgentWorkspacePage() {
     <div className="flex flex-1 min-h-0 h-full overflow-hidden">
       <AgentSidebar />
 
-      <main className="flex-1 min-w-0 h-full flex overflow-hidden rounded-tl-2xl border-t border-l border-[var(--border)] bg-[var(--canvas)] transition-colors duration-200">
-        <div className="flex-1 min-w-0 flex flex-col h-full">
-          {activeNav === 'perks' ? (
-            <PerksView
-              onTryPrompt={(p) => {
-                setActiveNav('chat');
-                setInput(p);
-                void handleSend(p, true);
-              }}
-            />
-          ) : activeNav === 'automations' ? (
-            <AutomationsView onRunTask={handleRunAutomation} />
-          ) : activeNav === 'artifacts' ? (
-            <ArtifactsView />
-          ) : messages.length === 0 ? (
-            <div className="flex-1 flex flex-col items-center justify-center px-6 pb-10 overflow-y-auto">
-              <div className="w-full max-w-[700px] space-y-6">
-                <div className="flex items-center justify-center">
-                  <h1 className="text-[28px] font-semibold tracking-tight text-[var(--fg)]">
-                    我们今天要做什么？
-                  </h1>
-                </div>
-
-                <AgentComposer
-                  value={input}
-                  onChange={setInput}
-                  onSend={(t) => void handleSend(t)}
-                  onStop={handleStop}
-                  loading={loading}
-                  apiModel={apiModel}
-                  onApiModelChange={setApiModel}
-                  centered
+      <main className="flex-1 min-w-0 h-full flex overflow-hidden rounded-tl-2xl border-t border-l border-[var(--border)] bg-[var(--canvas)] transition-colors duration-250">
+        <div className="flex-1 min-w-0 flex flex-col h-full relative">
+          <AnimatePresence mode="wait" initial={false}>
+            {activeNav === 'perks' ? (
+              <motion.div
+                key="view-perks"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
+                className="flex-1 min-h-0 h-full"
+              >
+                <PerksView
+                  onTryPrompt={(p) => {
+                    setActiveNav('chat');
+                    setInput(p);
+                    void handleSend(p, true);
+                  }}
                 />
+              </motion.div>
+            ) : activeNav === 'automations' ? (
+              <motion.div
+                key="view-automations"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
+                className="flex-1 min-h-0 h-full"
+              >
+                <AutomationsView onRunTask={handleRunAutomation} />
+              </motion.div>
+            ) : activeNav === 'artifacts' ? (
+              <motion.div
+                key="view-artifacts"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
+                className="flex-1 min-h-0 h-full"
+              >
+                <ArtifactsView />
+              </motion.div>
+            ) : messages.length === 0 ? (
+              <motion.div
+                key="view-chat-empty"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
+                className="relative flex-1 flex flex-col items-center justify-center px-6 pb-10 overflow-hidden"
+              >
+                <EcgAmbient active={loading} />
+                <div className="relative z-10 w-full max-w-[700px] space-y-6">
+                  <motion.div
+                    initial={{ opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.42, ease: EASE_OUT_EXPO }}
+                    className="flex items-center justify-center"
+                  >
+                    <h1 className="text-[30px] font-semibold tracking-tight text-[var(--fg)]">
+                      我们今天要做什么？
+                    </h1>
+                  </motion.div>
 
-                <div className="space-y-2.5 pt-1">
-                  <div className="text-center text-[11px] text-[var(--fg-subtle)]">
-                    直接输入目标，AI 会按需自主调度以下权益 · 也可点击快速示例
-                  </div>
-                  <div className="flex flex-wrap items-center justify-center gap-2">
-                    {QUICK_CAPABILITY_PILLS.map((pill) => {
-                      const Icon = pill.icon;
-                      return (
-                        <button
-                          key={pill.label}
-                          type="button"
-                          onClick={() => setInput(pill.prompt)}
-                          className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-[12px] text-[var(--fg-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-hover)] hover:text-[var(--fg)] transition-all cursor-pointer"
-                        >
-                          <Icon className="h-3.5 w-3.5 text-[var(--fg-muted)]" />
-                          {pill.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-            </div>
-          ) : (
-            <>
-              <div ref={scrollRef} className="flex-1 overflow-y-auto px-5 sm:px-8 py-6">
-                <div className="max-w-[760px] mx-auto space-y-6">
-                  {messages.map((msg) => (
-                    <AgentMessage
-                      key={msg.id}
-                      message={msg}
-                      onOpenCompanion={(url, title) => openCompanion(url, title)}
+                  <motion.div
+                    initial={{ opacity: 0, y: 16, scale: 0.985 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    transition={{ duration: 0.45, delay: 0.06, ease: EASE_OUT_EXPO }}
+                  >
+                    <AgentComposer
+                      value={input}
+                      onChange={setInput}
+                      onSend={(t) => void handleSend(t)}
+                      onStop={handleStop}
+                      loading={loading}
+                      apiModel={apiModel}
+                      onApiModelChange={setApiModel}
+                      centered
                     />
-                  ))}
-                </div>
-              </div>
+                  </motion.div>
 
-              <div className="shrink-0 px-5 sm:px-8 pt-2 pb-4 bg-[var(--canvas)]">
-                <AgentComposer
-                  value={input}
-                  onChange={setInput}
-                  onSend={(t) => void handleSend(t)}
-                  onStop={handleStop}
-                  loading={loading}
-                  apiModel={apiModel}
-                  onApiModelChange={setApiModel}
-                />
-              </div>
-            </>
-          )}
+                  <div className="space-y-2.5 pt-1">
+                    <motion.div
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      transition={{ duration: 0.4, delay: 0.14 }}
+                      className="text-center text-[11px] text-[var(--fg-subtle)]"
+                    >
+                      直接输入目标，AI 会按需自主调度以下权益 · 也可点击快速示例
+                    </motion.div>
+                    <div className="flex flex-wrap items-center justify-center gap-2">
+                      {QUICK_CAPABILITY_PILLS.map((pill, idx) => {
+                        const Icon = pill.icon;
+                        return (
+                          <motion.button
+                            key={pill.label}
+                            type="button"
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{
+                              ...SPRING_SNAPPY,
+                              delay: 0.16 + idx * 0.035,
+                            }}
+                            whileHover={{ y: -2 }}
+                            whileTap={{ scale: 0.96 }}
+                            onClick={() => setInput(pill.prompt)}
+                            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)]/85 backdrop-blur-sm px-3 py-1.5 text-[12px] text-[var(--fg-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--surface)] hover:text-[var(--fg)] transition-colors cursor-pointer shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
+                          >
+                            <Icon className="h-3.5 w-3.5 text-[var(--fg-muted)]" />
+                            {pill.label}
+                          </motion.button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            ) : (
+              <motion.div
+                key="view-chat-active"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
+                className="flex-1 min-h-0 flex flex-col h-full"
+              >
+                <div ref={scrollRef} className="flex-1 overflow-y-auto px-5 sm:px-8 py-6">
+                  <div className="max-w-[760px] mx-auto space-y-6">
+                    {messages.map((msg) => (
+                      <AgentMessage
+                        key={msg.id}
+                        message={msg}
+                        onOpenCompanion={(url, title) => openCompanion(url, title)}
+                      />
+                    ))}
+                  </div>
+                </div>
+
+                <div className="shrink-0 px-5 sm:px-8 pt-2 pb-4 bg-[var(--canvas)]">
+                  <AgentComposer
+                    value={input}
+                    onChange={setInput}
+                    onSend={(t) => void handleSend(t)}
+                    onStop={handleStop}
+                    loading={loading}
+                    apiModel={apiModel}
+                    onApiModelChange={setApiModel}
+                  />
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
 
         <CompanionPanel />

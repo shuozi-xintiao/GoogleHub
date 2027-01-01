@@ -1,6 +1,6 @@
 {
   "name": "googlehub",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "license": "PolyForm-Noncommercial-1.0.0",
   "description": "GoogleHub — Google AI Pro 全权益自主调度 AI Agent 桌面工作台（非商用开源）",
   "author": "GoogleHub Contributors",
@@ -21,6 +21,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^1.96.0",
+    "motion": "^15.1.0",
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -87,6 +88,46 @@
       "uninstallerIcon": "build/icon.ico",
       "installerHeaderIcon": "build/icon.ico",
       "artifactName": "GoogleHub-Setup.exe"
+    },
+    "mac": {
+      "icon": "build/icon.png",
+      "category": "public.app-category.productivity",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "GoogleHub-${version}-mac-${arch}.${ext}"
+    },
+    "linux": {
+      "icon": "build/icon.png",
+      "category": "Utility",
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "GoogleHub-${version}-linux-${arch}.${ext}"
     }
   }
 }

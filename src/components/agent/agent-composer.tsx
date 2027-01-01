@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import {
   ArrowUp,
   Square,
@@ -19,6 +20,7 @@ import {
 import { GOOGLE_PERKS, SLASH_INTENTS } from '@/data/google-perks';
 import { useAgentStore } from '@/store/use-agent-store';
 import { resolveIcon } from '@/lib/icons';
+import { SPRING_SNAPPY } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 import { DropdownSelect, type DropdownOption } from '@/components/ui/dropdown-select';
 
@@ -73,6 +75,7 @@ export function AgentComposer({
   const setAutoSelectPerks = useAgentStore((s) => s.setAutoSelectPerks);
 
   const [popover, setPopover] = React.useState<'none' | 'slash' | 'perk'>('none');
+  const [focused, setFocused] = React.useState(false);
   const textareaRef = React.useRef<HTMLTextAreaElement>(null);
 
   const modelChoices = agyModels.length > 0 ? agyModels : FALLBACK_AGY_MODELS;
@@ -178,6 +181,7 @@ export function AgentComposer({
             value={activeWorkspace}
             onChange={setActiveWorkspace}
             options={workspaceOptions}
+            placeholder="无工作区"
             direction="down"
             prefixIcon={<Folder className="h-3.5 w-3.5 text-[var(--fg-muted)]" />}
             menuClassName="min-w-[240px]"
@@ -192,8 +196,9 @@ export function AgentComposer({
             menuClassName="min-w-[210px]"
           />
 
-          <button
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.95 }}
             onClick={() => setAutoSelectPerks(!autoSelectPerks)}
             className={cn(
               'ml-1 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11.5px] font-medium transition-colors cursor-pointer',
@@ -203,210 +208,253 @@ export function AgentComposer({
             )}
             title="开启后，AI 会根据你的需求自主选择并调用 Nano Banana、YouTube、Colab、NotebookLM、Flow 与本地工具"
           >
-            <span
-              className={cn(
-                'h-1.5 w-1.5 rounded-full',
-                autoSelectPerks ? 'bg-emerald-500' : 'bg-zinc-400'
-              )}
-            />
+            <span className="relative inline-flex h-1.5 w-1.5">
+              {autoSelectPerks ? (
+                <span className="hub-dot-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500" />
+              ) : null}
+              <span
+                className={cn(
+                  'relative inline-flex h-1.5 w-1.5 rounded-full',
+                  autoSelectPerks ? 'bg-emerald-500' : 'bg-zinc-400'
+                )}
+              />
+            </span>
             自动选权益
-          </button>
+          </motion.button>
         </div>
       ) : null}
 
-      {/* Popovers */}
-      {popover === 'slash' ? (
-        <div
-          style={{ boxShadow: 'var(--menu-shadow)' }}
-          className="absolute bottom-full left-0 mb-2 w-80 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-1.5 z-30"
-        >
-          <div className="px-2.5 py-1 text-[10px] font-medium text-[var(--fg-subtle)]">
-            快捷调度指令
-          </div>
-          {SLASH_INTENTS.map((item) => (
-            <button
-              key={item.cmd}
-              type="button"
-              onClick={() => {
-                onChange(item.template);
-                setPopover('none');
-                window.setTimeout(() => textareaRef.current?.focus(), 10);
-              }}
-              className="w-full flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
-            >
-              <div className="min-w-0">
-                <div className="flex items-center gap-2 text-xs font-medium text-[var(--fg)]">
-                  <span className="font-mono">{item.cmd}</span>
-                  <span>{item.label}</span>
-                </div>
-                <p className="text-[11px] text-[var(--fg-muted)] truncate">{item.hint}</p>
-              </div>
-            </button>
-          ))}
-        </div>
-      ) : null}
-
-      {popover === 'perk' ? (
-        <div
-          style={{ boxShadow: 'var(--menu-shadow)' }}
-          className="absolute bottom-full left-0 mb-2 w-80 max-h-72 overflow-y-auto rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-1.5 z-30"
-        >
-          <div className="px-2.5 py-1 text-[10px] font-medium text-[var(--fg-subtle)]">
-            提及 Google 权益工具
-          </div>
-          {GOOGLE_PERKS.map((perk) => {
-            const Icon = resolveIcon(perk.icon);
-            return (
+      {/* Animated Popovers */}
+      <AnimatePresence>
+        {popover === 'slash' ? (
+          <motion.div
+            key="popover-slash"
+            initial={{ opacity: 0, scale: 0.97, y: 8 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.97, y: 6 }}
+            transition={SPRING_SNAPPY}
+            style={{ boxShadow: 'var(--menu-shadow)', transformOrigin: 'bottom left' }}
+            className="absolute bottom-full left-0 mb-2 w-80 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-1.5 z-30"
+          >
+            <div className="px-2.5 py-1 text-[10px] font-medium text-[var(--fg-subtle)]">
+              快捷调度指令
+            </div>
+            {SLASH_INTENTS.map((item) => (
               <button
-                key={perk.id}
+                key={item.cmd}
                 type="button"
                 onClick={() => {
-                  const snippet = `请使用 ${perk.shortLabel}：`;
-                  onChange(value ? `${value.trimEnd()} ${snippet}` : snippet);
+                  onChange(item.template);
                   setPopover('none');
                   window.setTimeout(() => textareaRef.current?.focus(), 10);
                 }}
-                className="w-full flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-left hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
+                className="w-full flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
               >
-                <Icon className="h-3.5 w-3.5 text-[var(--fg-muted)] shrink-0" />
                 <div className="min-w-0">
-                  <div className="text-xs font-medium text-[var(--fg)] truncate">{perk.name}</div>
-                  <div className="text-[10px] text-[var(--fg-muted)] truncate">{perk.description}</div>
+                  <div className="flex items-center gap-2 text-xs font-medium text-[var(--fg)]">
+                    <span className="font-mono">{item.cmd}</span>
+                    <span>{item.label}</span>
+                  </div>
+                  <p className="text-[11px] text-[var(--fg-muted)] truncate">{item.hint}</p>
                 </div>
               </button>
-            );
-          })}
-        </div>
-      ) : null}
+            ))}
+          </motion.div>
+        ) : popover === 'perk' ? (
+          <motion.div
+            key="popover-perk"
+            initial={{ opacity: 0, scale: 0.97, y: 8 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.97, y: 6 }}
+            transition={SPRING_SNAPPY}
+            style={{ boxShadow: 'var(--menu-shadow)', transformOrigin: 'bottom left' }}
+            className="absolute bottom-full left-0 mb-2 w-80 max-h-72 overflow-y-auto rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-1.5 z-30"
+          >
+            <div className="px-2.5 py-1 text-[10px] font-medium text-[var(--fg-subtle)]">
+              提及 Google 权益工具
+            </div>
+            {GOOGLE_PERKS.map((perk) => {
+              const Icon = resolveIcon(perk.icon);
+              return (
+                <button
+                  key={perk.id}
+                  type="button"
+                  onClick={() => {
+                    const snippet = `请使用 ${perk.shortLabel}：`;
+                    onChange(value ? `${value.trimEnd()} ${snippet}` : snippet);
+                    setPopover('none');
+                    window.setTimeout(() => textareaRef.current?.focus(), 10);
+                  }}
+                  className="w-full flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-left hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
+                >
+                  <Icon className="h-3.5 w-3.5 text-[var(--fg-muted)] shrink-0" />
+                  <div className="min-w-0">
+                    <div className="text-xs font-medium text-[var(--fg)] truncate">{perk.name}</div>
+                    <div className="text-[10px] text-[var(--fg-muted)] truncate">{perk.description}</div>
+                  </div>
+                </button>
+              );
+            })}
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
 
-      {/* Floating Elevated Composer Card */}
+      {/* Floating Elevated Composer Card with Monochrome Conic Border Beam */}
       <div
+        className={cn(
+          'hub-composer-beam',
+          (focused || loading) && 'is-active',
+          loading && 'is-loading'
+        )}
         style={{ boxShadow: 'var(--composer-shadow)' }}
-        className="rounded-[24px] border border-[var(--border)] bg-[var(--surface)] transition-all focus-within:border-[var(--border-strong)]"
       >
-        <textarea
-          ref={textareaRef}
-          value={value}
-          onChange={(e) => {
-            const v = e.target.value;
-            onChange(v);
-            if (v === '/') setPopover('slash');
-            else if (v.endsWith('@')) setPopover('perk');
-            else if (popover !== 'none' && !v.includes('/') && !v.includes('@')) setPopover('none');
-          }}
-          onKeyDown={handleKeyDown}
-          placeholder={
-            autoSelectPerks
-              ? '直接说出你的目标，AI 会按需自动调度 Google 权益与本机工具…'
-              : engine === 'antigravity'
-                ? '直接交给本机 Antigravity (agy) 执行任务，/ 调用指令，@ 提及权益'
-                : engine === 'gemini-cli'
-                  ? '直接交给本机 Gemini CLI 执行任务…'
-                  : '描述你想要构建或完成的内容，/ 调用指令，@ 提及权益'
-          }
-          className="w-full resize-none bg-transparent px-4 pt-3.5 pb-1.5 text-[14px] text-[var(--fg)] placeholder:text-[var(--fg-subtle)] focus:outline-none leading-relaxed"
-          rows={centered ? 2 : 1}
-        />
+        <div className="relative rounded-[24px] bg-[var(--surface)]">
+          <textarea
+            ref={textareaRef}
+            value={value}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
+            onChange={(e) => {
+              const v = e.target.value;
+              onChange(v);
+              if (v === '/') setPopover('slash');
+              else if (v.endsWith('@')) setPopover('perk');
+              else if (popover !== 'none' && !v.includes('/') && !v.includes('@')) setPopover('none');
+            }}
+            onKeyDown={handleKeyDown}
+            placeholder={
+              autoSelectPerks
+                ? '直接说出你的目标，AI 会按需自动调度 Google 权益与本机工具…'
+                : engine === 'antigravity'
+                  ? '直接交给本机 Antigravity (agy) 执行任务，/ 调用指令，@ 提及权益'
+                  : engine === 'gemini-cli'
+                    ? '直接交给本机 Gemini CLI 执行任务…'
+                    : '描述你想要构建或完成的内容，/ 调用指令，@ 提及权益'
+            }
+            className="w-full resize-none bg-transparent px-4 pt-3.5 pb-1.5 text-[14px] text-[var(--fg)] placeholder:text-[var(--fg-subtle)] focus:outline-none leading-relaxed"
+            rows={centered ? 2 : 1}
+          />
 
-        <div className="flex flex-wrap items-center justify-between gap-2 px-3 pb-2.5 pt-1">
-          {/* Left Toolbar: + and rounded Permission dropdown */}
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setPopover(popover === 'slash' ? 'none' : popover === 'perk' ? 'slash' : 'perk')}
-              className="flex h-7 w-7 items-center justify-center rounded-full border border-[var(--border)] text-[var(--fg-secondary)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
-              title="插入 / 指令或 @ 权益"
-            >
-              <Plus className="h-3.5 w-3.5" />
-            </button>
-
-            <DropdownSelect
-              value={permissionMode}
-              onChange={setPermissionMode}
-              options={permOptions}
-              direction={menuDirection}
-              align="left"
-              prefixIcon={
-                <PermIcon
+          <div className="flex flex-wrap items-center justify-between gap-2 px-3 pb-2.5 pt-1">
+            {/* Left Toolbar: + and rounded Permission dropdown */}
+            <div className="flex items-center gap-1.5">
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.9 }}
+                onClick={() => setPopover(popover === 'slash' ? 'none' : popover === 'perk' ? 'slash' : 'perk')}
+                className="flex h-7 w-7 items-center justify-center rounded-full border border-[var(--border)] text-[var(--fg-secondary)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
+                title="插入 / 指令或 @ 权益"
+              >
+                <Plus
                   className={cn(
-                    'h-3.5 w-3.5',
-                    permissionMode === 'full'
-                      ? 'text-amber-500'
-                      : permissionMode === 'readonly'
-                        ? 'text-zinc-400'
-                        : 'text-emerald-500'
+                    'h-3.5 w-3.5 transition-transform duration-200',
+                    popover !== 'none' && 'rotate-45'
                   )}
                 />
-              }
-              menuClassName="min-w-[216px]"
-              title="控制 Agent / Antigravity 是否允许执行命令与修改文件"
-            />
-          </div>
+              </motion.button>
 
-          {/* Right Toolbar: rounded Engine + Model dropdowns + Send/Stop */}
-          <div className="flex items-center gap-1.5">
-            <DropdownSelect
-              value={engine}
-              onChange={setEngine}
-              options={engineOptions}
-              direction={menuDirection}
-              align="right"
-              triggerClassName="border border-[var(--border)] bg-[var(--surface-muted)] text-[var(--fg)] hover:border-[var(--border-strong)]"
-              menuClassName="min-w-[224px]"
-              title="切换执行引擎"
-            />
-
-            {engine === 'antigravity' ? (
               <DropdownSelect
-                value={agyModel}
-                onChange={setAgyModel}
-                options={agyModelOptions}
+                value={permissionMode}
+                onChange={setPermissionMode}
+                options={permOptions}
                 direction={menuDirection}
-                align="right"
-                triggerClassName="text-[var(--fg-muted)]"
-                menuClassName="min-w-[226px]"
-              />
-            ) : engine === 'gemini-api' ? (
-              <DropdownSelect
-                value={apiModel}
-                onChange={onApiModelChange}
-                options={apiModelOptions}
-                direction={menuDirection}
-                align="right"
-                triggerClassName="text-[var(--fg-muted)]"
+                align="left"
+                prefixIcon={
+                  <PermIcon
+                    className={cn(
+                      'h-3.5 w-3.5',
+                      permissionMode === 'full'
+                        ? 'text-amber-500'
+                        : permissionMode === 'readonly'
+                          ? 'text-zinc-400'
+                          : 'text-emerald-500'
+                    )}
+                  />
+                }
                 menuClassName="min-w-[216px]"
+                title="控制 Agent / Antigravity 是否允许执行命令与修改文件"
               />
-            ) : null}
+            </div>
 
-            {loading ? (
-              <button
-                type="button"
-                onClick={onStop}
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-rose-500 text-white hover:opacity-90 transition-all cursor-pointer"
-                aria-label="停止"
-                title="停止当前执行"
-              >
-                <Square className="h-3 w-3 fill-current" />
-              </button>
-            ) : (
-              <button
-                type="button"
-                disabled={!value.trim()}
-                onClick={() => {
-                  setPopover('none');
-                  onSend();
-                }}
-                className={cn(
-                  'flex h-8 w-8 items-center justify-center rounded-full transition-all cursor-pointer disabled:cursor-not-allowed',
-                  value.trim()
-                    ? 'bg-[var(--accent)] text-[var(--accent-on)] hover:opacity-90'
-                    : 'bg-[var(--surface-active)] text-[var(--fg-subtle)]'
+            {/* Right Toolbar: rounded Engine + Model dropdowns + morphing Send/Stop */}
+            <div className="flex items-center gap-1.5">
+              <DropdownSelect
+                value={engine}
+                onChange={setEngine}
+                options={engineOptions}
+                direction={menuDirection}
+                align="right"
+                triggerClassName="border border-[var(--border)] bg-[var(--surface-muted)] text-[var(--fg)] hover:border-[var(--border-strong)]"
+                menuClassName="min-w-[224px]"
+                title="切换执行引擎"
+              />
+
+              {engine === 'antigravity' ? (
+                <DropdownSelect
+                  value={agyModel}
+                  onChange={setAgyModel}
+                  options={agyModelOptions}
+                  direction={menuDirection}
+                  align="right"
+                  triggerClassName="text-[var(--fg-muted)]"
+                  menuClassName="min-w-[226px]"
+                />
+              ) : engine === 'gemini-api' ? (
+                <DropdownSelect
+                  value={apiModel}
+                  onChange={onApiModelChange}
+                  options={apiModelOptions}
+                  direction={menuDirection}
+                  align="right"
+                  triggerClassName="text-[var(--fg-muted)]"
+                  menuClassName="min-w-[216px]"
+                />
+              ) : null}
+
+              <AnimatePresence mode="popLayout" initial={false}>
+                {loading ? (
+                  <motion.button
+                    key="btn-stop"
+                    type="button"
+                    initial={{ scale: 0.72, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    exit={{ scale: 0.72, opacity: 0 }}
+                    whileTap={{ scale: 0.88 }}
+                    transition={SPRING_SNAPPY}
+                    onClick={onStop}
+                    className="flex h-8 w-8 items-center justify-center rounded-full bg-rose-500 text-white hover:opacity-90 transition-opacity cursor-pointer"
+                    aria-label="停止"
+                    title="停止当前执行"
+                  >
+                    <Square className="h-3 w-3 fill-current" />
+                  </motion.button>
+                ) : (
+                  <motion.button
+                    key="btn-send"
+                    type="button"
+                    initial={{ scale: 0.72, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    exit={{ scale: 0.72, opacity: 0 }}
+                    whileTap={value.trim() ? { scale: 0.88 } : undefined}
+                    transition={SPRING_SNAPPY}
+                    disabled={!value.trim()}
+                    onClick={() => {
+                      setPopover('none');
+                      onSend();
+                    }}
+                    className={cn(
+                      'flex h-8 w-8 items-center justify-center rounded-full transition-colors cursor-pointer disabled:cursor-not-allowed',
+                      value.trim()
+                        ? 'bg-[var(--accent)] text-[var(--accent-on)] hover:opacity-90'
+                        : 'bg-[var(--surface-active)] text-[var(--fg-subtle)]'
+                    )}
+                    aria-label="发送"
+                  >
+                    <ArrowUp className="h-4 w-4" />
+                  </motion.button>
                 )}
-                aria-label="发送"
-              >
-                <ArrowUp className="h-4 w-4" />
-              </button>
-            )}
+              </AnimatePresence>
+            </div>
           </div>
         </div>
       </div>

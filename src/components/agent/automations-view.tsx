@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { Dialog } from '@/components/ui/dialog';
+import { SpotlightCard } from '@/components/ui/spotlight-card';
 
 const SCHEDULE_LABELS: Record<AutomatedTask['schedule'], string> = {
   manual: '手动触发',
@@ -79,9 +80,10 @@ export function AutomationsView({ onRunTask }: { onRunTask: (task: AutomatedTask
         </div>
 
         <div className="space-y-3">
-          {automations.map((task) => (
-            <div
+          {automations.map((task, idx) => (
+            <SpotlightCard
               key={task.id}
+              index={idx}
               className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-[var(--border-strong)] transition-colors"
             >
               <div className="min-w-0 space-y-1.5">
@@ -119,7 +121,7 @@ export function AutomationsView({ onRunTask }: { onRunTask: (task: AutomatedTask
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
               </div>
-            </div>
+            </SpotlightCard>
           ))}
         </div>
       </div>

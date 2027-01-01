@@ -124,6 +124,188 @@ html.dark .hub-pulse-frame {
   animation: hub-pulse-aura-dark 3.2s ease-in-out infinite;
 }
 
+/* ===== 建筑感极简点阵背景 ===== */
+.hub-dot-grid {
+  background-image: radial-gradient(rgba(13, 13, 15, 0.11) 1px, transparent 1px);
+  background-size: 24px 24px;
+  mask-image: radial-gradient(ellipse 68% 64% at 50% 48%, rgba(0, 0, 0, 0.7) 0%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 68% 64% at 50% 48%, rgba(0, 0, 0, 0.7) 0%, transparent 100%);
+}
+
+html.dark .hub-dot-grid {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.11) 1px, transparent 1px);
+}
+
+/* ===== Composer 单色流光边框（聚焦 / 生成时平滑激活） ===== */
+@property --beam-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes hub-beam-spin {
+  to {
+    --beam-angle: 360deg;
+  }
+}
+
+.hub-composer-beam {
+  position: relative;
+  border-radius: 25px;
+  padding: 1px;
+  background: var(--border);
+  transition: background-color 220ms ease, box-shadow 260ms ease;
+}
+
+.hub-composer-beam::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(
+    from var(--beam-angle),
+    transparent 0deg,
+    transparent 230deg,
+    rgba(13, 13, 15, 0.36) 295deg,
+    rgba(13, 13, 15, 0.78) 330deg,
+    transparent 360deg
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 320ms ease;
+  pointer-events: none;
+}
+
+html.dark .hub-composer-beam::before {
+  background: conic-gradient(
+    from var(--beam-angle),
+    transparent 0deg,
+    transparent 220deg,
+    rgba(255, 255, 255, 0.25) 290deg,
+    rgba(255, 255, 255, 0.85) 332deg,
+    transparent 360deg
+  );
+}
+
+.hub-composer-beam.is-active {
+  background: var(--border-strong);
+}
+
+.hub-composer-beam.is-active::before {
+  opacity: 1;
+  animation: hub-beam-spin 4.2s linear infinite;
+}
+
+.hub-composer-beam.is-loading::before {
+  animation-duration: 1.9s;
+}
+
+/* ===== 单色镜面高光卡片（Spotlight Card） ===== */
+.hub-spotlight-card {
+  position: relative;
+  overflow: hidden;
+  --spot-x: 50%;
+  --spot-y: 50%;
+}
+
+.hub-spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    360px circle at var(--spot-x) var(--spot-y),
+    rgba(13, 13, 15, 0.045),
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity 240ms ease;
+  pointer-events: none;
+  z-index: 0;
+}
+
+html.dark .hub-spotlight-card::before {
+  background: radial-gradient(
+    360px circle at var(--spot-x) var(--spot-y),
+    rgba(255, 255, 255, 0.075),
+    transparent 65%
+  );
+}
+
+.hub-spotlight-card:hover::before {
+  opacity: 1;
+}
+
+.hub-spotlight-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* ===== 工具执行流式微光进度条 ===== */
+@keyframes hub-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+.hub-shimmer-bar {
+  position: relative;
+  height: 2px;
+  width: 100%;
+  overflow: hidden;
+  background: rgba(13, 13, 15, 0.06);
+}
+
+html.dark .hub-shimmer-bar {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.hub-shimmer-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(13, 13, 15, 0.65), transparent);
+  animation: hub-shimmer 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+html.dark .hub-shimmer-bar::after {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85), transparent);
+}
+
+/* ===== 实时指示点微扩散 ===== */
+@keyframes hub-dot-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.65;
+  }
+  100% {
+    transform: scale(2.8);
+    opacity: 0;
+  }
+}
+
+.hub-dot-ping {
+  animation: hub-dot-ping 2.1s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hub-composer-beam.is-active::before,
+  .hub-shimmer-bar::after,
+  .hub-dot-ping,
+  .hub-pulse-stream,
+  .hub-pulse-frame {
+    animation: none !important;
+  }
+}
+
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;

@@ -10,11 +10,13 @@ export function HubLogo({
   size = 28,
   framed = true,
   animated = false,
+  interactive = false,
   className,
 }: {
   size?: number;
   framed?: boolean;
   animated?: boolean;
+  interactive?: boolean;
   className?: string;
 }) {
   if (!framed) {
@@ -43,7 +45,9 @@ export function HubLogo({
     <span
       style={{ width: size, height: size }}
       className={cn(
-        'inline-flex shrink-0 items-center justify-center rounded-[24%] bg-[#0d0d0f] text-white border border-black/10 dark:border-white/15 shadow-sm',
+        'inline-flex shrink-0 items-center justify-center rounded-[24%] bg-[#0d0d0f] text-white border border-black/10 dark:border-white/15 shadow-sm transition-all duration-300',
+        interactive &&
+          'hover:scale-105 hover:shadow-[0_0_0_4px_rgba(13,13,15,0.08)] dark:hover:shadow-[0_0_0_4px_rgba(255,255,255,0.12)] active:scale-95',
         animated && 'hub-pulse-frame',
         className
       )}

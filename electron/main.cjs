@@ -58,17 +58,33 @@ function findExecutable(name, fallbacks = []) {
 }
 
 function getAgyPath() {
+  const home = os.homedir();
   const localAppData = process.env.LOCALAPPDATA || '';
+  if (process.platform === 'win32') {
+    return findExecutable('agy', [path.join(localAppData, 'agy', 'bin', 'agy.exe')]);
+  }
   return findExecutable('agy', [
-    path.join(localAppData, 'agy', 'bin', 'agy.exe'),
+    path.join(home, '.local', 'bin', 'agy'),
+    path.join(home, '.agy', 'bin', 'agy'),
+    '/opt/homebrew/bin/agy',
+    '/usr/local/bin/agy',
   ]);
 }
 
 function getGeminiCliPath() {
+  const home = os.homedir();
   const appData = process.env.APPDATA || '';
+  if (process.platform === 'win32') {
+    return findExecutable('gemini', [
+      path.join(appData, 'npm', 'gemini.cmd'),
+      path.join(appData, 'npm', 'gemini'),
+    ]);
+  }
   return findExecutable('gemini', [
-    path.join(appData, 'npm', 'gemini.cmd'),
-    path.join(appData, 'npm', 'gemini'),
+    path.join(home, '.npm-global', 'bin', 'gemini'),
+    path.join(home, '.local', 'bin', 'gemini'),
+    '/opt/homebrew/bin/gemini',
+    '/usr/local/bin/gemini',
   ]);
 }
 
@@ -210,12 +226,12 @@ function createWindow() {
       ? ICON_PNG_PATH
       : undefined;
 
-  mainWindow = new BrowserWindow({
+  const isMac = process.platform === 'darwin';
+  const windowOptions = {
     width: 1380,
     height: 860,
     minWidth: 920,
     minHeight: 620,
-    frame: false,
     backgroundColor: '#09090b',
     title: 'GoogleHub',
     icon,
@@ -227,7 +243,16 @@ function createWindow() {
       sandbox: false,
       webviewTag: true,
     },
-  });
+  };
+
+  if (isMac) {
+    windowOptions.titleBarStyle = 'hiddenInset';
+    windowOptions.trafficLightPosition = { x: 14, y: 12 };
+  } else {
+    windowOptions.frame = false;
+  }
+
+  mainWindow = new BrowserWindow(windowOptions);
 
   mainWindow.once('ready-to-show', () => {
     mainWindow?.show();
@@ -277,8 +302,9 @@ function toggleWindow() {
 
 function createTray() {
   const iconFile = fs.existsSync(ICON_PNG_PATH) ? ICON_PNG_PATH : ICON_PATH;
+  const traySize = process.platform === 'darwin' ? 18 : process.platform === 'linux' ? 22 : 16;
   const img = fs.existsSync(iconFile)
-    ? nativeImage.createFromPath(iconFile).resize({ width: 16, height: 16 })
+    ? nativeImage.createFromPath(iconFile).resize({ width: traySize, height: traySize })
     : nativeImage.createEmpty();
   tray = new Tray(img);
   tray.setToolTip('GoogleHub');
@@ -751,10 +777,17 @@ function setupIpcHandlers() {
       let stdout = '';
       let stderr = '';
       let settled = false;
-      const child = spawn('powershell.exe', ['-NoProfile', '-Command', command], {
-        cwd,
-        windowsHide: true,
-      });
+      const child =
+        process.platform === 'win32'
+          ? spawn('powershell.exe', ['-NoProfile', '-Command', command], {
+              cwd,
+              windowsHide: true,
+            })
+          : spawn(
+              process.env.SHELL || (process.platform === 'darwin' ? '/bin/zsh' : '/bin/bash'),
+              ['-lc', command],
+              { cwd }
+            );
 
       const timer = setTimeout(() => {
         if (settled) return;
@@ -813,23 +846,54 @@ function setupIpcHandlers() {
     try {
       const cwd = resolveWorkspaceRoot(req?.cwd);
       const command = String(req?.command || '').trim();
-      const args = command
-        ? ['/c', 'start', 'powershell.exe', '-NoExit', '-Command', command]
-        : ['/c', 'start', 'powershell.exe', '-NoExit'];
-      const proc = spawn('cmd.exe', args, { cwd, detached: true, stdio: 'ignore' });
-      proc.unref();
-      return { ok: true };
+      if (process.platform === 'win32') {
+        const args = command
+          ? ['/c', 'start', 'powershell.exe', '-NoExit', '-Command', command]
+          : ['/c', 'start', 'powershell.exe', '-NoExit'];
+        const proc = spawn('cmd.exe', args, { cwd, detached: true, stdio: 'ignore' });
+        proc.unref();
+        return { ok: true };
+      }
+      if (process.platform === 'darwin') {
+        const proc = spawn('open', ['-a', 'Terminal', cwd], { detached: true, stdio: 'ignore' });
+        proc.unref();
+        return { ok: true };
+      }
+      const linuxTerms = [
+        { bin: 'x-terminal-emulator', args: ['--working-directory', cwd] },
+        { bin: 'gnome-terminal', args: ['--working-directory', cwd] },
+        { bin: 'konsole', args: ['--workdir', cwd] },
+      ];
+      for (const term of linuxTerms) {
+        const exe = findExecutable(term.bin);
+        if (exe) {
+          const proc = spawn(exe, term.args, { cwd, detached: true, stdio: 'ignore' });
+          proc.unref();
+          return { ok: true };
+        }
+      }
+      return { ok: false, error: '未检测到可用系统终端' };
     } catch (err) {
       return { ok: false, error: err?.message || '唤起终端失败' };
     }
   });
 
-  // ===== Real Local Engines (Antigravity agy.exe & Gemini CLI) =====
+  // ===== Real Local Engines (Antigravity agy & Gemini CLI) =====
   ipcMain.handle('engine:detect', async () => {
     const agyPath = getAgyPath();
     const geminiPath = getGeminiCliPath();
-    const ghPath = findExecutable('gh', ['C:\\Program Files\\GitHub CLI\\gh.exe']);
-    const gitPath = findExecutable('git', ['C:\\Program Files\\Git\\cmd\\git.exe']);
+    const ghPath = findExecutable(
+      'gh',
+      process.platform === 'win32'
+        ? ['C:\\Program Files\\GitHub CLI\\gh.exe']
+        : ['/opt/homebrew/bin/gh', '/usr/local/bin/gh']
+    );
+    const gitPath = findExecutable(
+      'git',
+      process.platform === 'win32'
+        ? ['C:\\Program Files\\Git\\cmd\\git.exe']
+        : ['/opt/homebrew/bin/git', '/usr/local/bin/git', '/usr/bin/git']
+    );
 
     let agyVersion = '';
     if (agyPath) {
@@ -1169,6 +1233,15 @@ if (!gotLock) {
     createWindow();
     createTray();
     registerGlobalShortcut();
+
+    app.on('activate', () => {
+      if (!mainWindow) {
+        createWindow();
+      } else {
+        mainWindow.show();
+        mainWindow.focus();
+      }
+    });
   });
 
   app.on('before-quit', () => {

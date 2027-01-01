@@ -214,8 +214,8 @@ function encodeHybridIco(sizes) {
   return Buffer.concat([header, dir, ...images]);
 }
 
-const icon512 = encodePng(512, 512, renderPulseIconRgba(512));
-fs.writeFileSync(path.join(OUT_DIR, 'icon.png'), icon512);
+const icon1024 = encodePng(1024, 1024, renderPulseIconRgba(1024));
+fs.writeFileSync(path.join(OUT_DIR, 'icon.png'), icon1024);
 
 const icoSizes = [16, 32, 48, 64, 128, 256];
 const hybridIco = encodeHybridIco(icoSizes);

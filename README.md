@@ -7,7 +7,7 @@
 极简黑白脉搏美学（ECG）· 一句话调度 Google 全家桶权益 + 本地代码工作区 + MCP 服务
 
 [![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/License-PolyForm_Noncommercial_1.0.0-111111.svg)](./LICENSE)
-[![Platform: Windows x64](https://img.shields.io/badge/Platform-Windows_x64-111111.svg)](https://github.com/shuozi-xintiao/GoogleHub/releases)
+[![Platform: Windows | macOS | Linux](https://img.shields.io/badge/Platform-Windows_%7C_macOS_%7C_Linux-111111.svg)](https://github.com/shuozi-xintiao/GoogleHub/releases)
 [![Stack: Electron + Next.js](https://img.shields.io/badge/Stack-Electron_45_%2B_Next.js_16-111111.svg)](#从源码运行与打包)
 [![Usage: Non-Commercial Only](https://img.shields.io/badge/Usage-Non--Commercial_Only-dc2626.svg)](#开源协议不可商用与免责声明)
 
@@ -15,7 +15,7 @@
 
 > [!CAUTION]
 > **不可商用声明**：本项目采用 **[PolyForm Noncommercial License 1.0.0](./LICENSE)** 开源（SPDX: `PolyForm-Noncommercial-1.0.0`）。
-> **仅允许个人学习、学术研究与非商业自用，严禁任何形式的商业用途**（包括但不限于出售源码/安装包、包装为付费软件/SaaS/代部署服务、用于企业内部商业生产环境等）。
+> **个人自用与学习永久免费开源，限制商用只是为了防止闲鱼/微商倒卖安装包和套壳收费。** 严禁任何形式的商业用途（包括但不限于出售源码/安装包、包装为付费软件/SaaS/代部署服务、用于企业内部商业生产环境等）。
 
 ---
 
@@ -57,16 +57,22 @@ Google AI Pro 会员包含多项分散在不同网页与 CLI 中的权益（Anti
 
 ## 快速下载与安装
 
-前往 **[GitHub Releases](https://github.com/shuozi-xintiao/GoogleHub/releases)** 下载最新版 Windows（x64）程序。两个安装包功能完全一致，按习惯二选一即可：
+前往 **[GitHub Releases](https://github.com/shuozi-xintiao/GoogleHub/releases)** 下载最新版安装包。从 `v1.1.0` 起已配置 **GitHub Actions 云端自动构建**，每次推送版本标签会自动产出 **Windows + macOS + Linux** 三端安装包：
 
-| 安装包 | 类型 | 桌面 / 开始菜单快捷方式 | 启动速度 | 适用人群 |
-|---|---|---|---|---|
-| `GoogleHub-Portable.exe` | 绿色免安装版 | 不会自动创建 | 略慢 1~2 秒（临时解压） | 随下随试、放 U 盘、不想走安装向导的用户 |
-| `GoogleHub-Setup.exe` | 标准安装版 | 自动创建并附带卸载程序 | 更快（直接启动） | 打算长期日常使用的 Windows 用户 |
+| 平台 | 文件 | 说明 |
+|---|---|---|
+| **Windows (x64)** | `GoogleHub-Portable.exe` | 绿色免安装版：双击即用、适合 U 盘或临时试用 |
+| **Windows (x64)** | `GoogleHub-Setup.exe` | 标准安装版：自动创建桌面/开始菜单快捷方式与卸载项，启动更快 |
+| **macOS (Apple Silicon / Intel)** | `GoogleHub-*-mac-arm64.dmg` / `x64.dmg`（及 `.zip`） | 拖拽到「应用程序」即可，原生 `hiddenInset` 标题栏体验 |
+| **Linux (x64)** | `GoogleHub-*-linux-x64.AppImage` / `.deb` | `AppImage` 免安装直跑，`.deb` 适合 Ubuntu / Debian |
+
+> [!TIP]
+> **v1.1.0 动效与视觉升级**
+> 全新升级 **Monochrome ECG 物理弹簧动效系统**（基于 `motion`）：建筑感径向渐隐点阵 + 实时心电地平线脉冲背景、Composer 聚焦/生成单色 conic-gradient 流光边框、侧边栏/Tabs/伴随面板液态共享元素滑块（`layoutId`）、零重渲染 60fps 鼠标跟随镜面高光卡片（Spotlight Card），以及工具执行微光进度条。尊重系统 `prefers-reduced-motion` 设置。
 
 > [!TIP]
 > **Windows SmartScreen「已保护你的电脑」提示说明**
-> 本项目为个人非商用开源项目，未购买商业代码签名证书。首次运行 `.exe` 时若出现蓝色拦截弹窗，点击 **「更多信息」→「仍要运行」** 即可；如果不放心，也可以直接按照下方 [从源码运行与打包](#从源码运行与打包) 自行构建。
+> 本项目为个人非商用开源项目，未购买商业代码签名证书。首次运行 `.exe` 时若出现蓝色拦截弹窗，点击 **「更多信息」→「仍要运行」** 即可；所有跨平台包均由公开透明的 [.github/workflows/release.yml](./.github/workflows/release.yml) 构建，你也可以按照下方 [从源码运行与打包](#从源码运行与打包) 自行构建。
 
 ---
 

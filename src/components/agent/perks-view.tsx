@@ -11,6 +11,7 @@ import { cn, formatRelativeTime } from '@/lib/utils';
 import { useNow } from '@/lib/use-now';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
+import { SpotlightCard } from '@/components/ui/spotlight-card';
 
 export function PerksView({ onTryPrompt }: { onTryPrompt: (prompt: string) => void }) {
   const perkUsage = useAgentStore((s) => s.perkUsage);
@@ -164,14 +165,15 @@ export function PerksView({ onTryPrompt }: { onTryPrompt: (prompt: string) => vo
 
         {/* Perks Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-          {GOOGLE_PERKS.map((perk) => {
+          {GOOGLE_PERKS.map((perk, idx) => {
             const Icon = resolveIcon(perk.icon);
             const accent = ACCENT_STYLES[perk.accentColor];
             const usage = perkUsage[perk.id];
             const active = (usage?.count ?? 0) > 0;
             return (
-              <div
+              <SpotlightCard
                 key={perk.id}
+                index={idx}
                 className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 flex flex-col justify-between gap-3 hover:border-[var(--border-strong)] transition-colors"
               >
                 <div className="space-y-2">
@@ -219,7 +221,7 @@ export function PerksView({ onTryPrompt }: { onTryPrompt: (prompt: string) => vo
                     侧栏
                   </button>
                 </div>
-              </div>
+              </SpotlightCard>
             );
           })}
         </div>

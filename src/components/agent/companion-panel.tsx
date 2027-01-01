@@ -1,9 +1,11 @@
 'use client';
 
 import * as React from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import { X, ExternalLink, RotateCw, Globe } from 'lucide-react';
 import { useAgentStore } from '@/store/use-agent-store';
 import { isElectronDesktop, openExternalUrl } from '@/lib/desktop-bridge';
+import { SPRING_SMOOTH, SPRING_SNAPPY } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
 const QUICK_TABS = [
@@ -27,89 +29,113 @@ export function CompanionPanel() {
     setDesktop(isElectronDesktop());
   }, []);
 
-  if (!companionOpen) return null;
-
   return (
-    <aside className="w-[460px] xl:w-[520px] shrink-0 border-l border-[var(--border)] bg-[var(--canvas)] flex flex-col h-full">
-      <div className="flex items-center justify-between gap-2 border-b border-[var(--border)] px-2.5 py-2 bg-[var(--shell)]">
-        <div className="flex items-center gap-1 overflow-x-auto">
-          {QUICK_TABS.map((t) => {
-            const active = companionUrl.includes(new URL(t.url).hostname);
-            return (
-              <button
-                key={t.label}
-                type="button"
-                onClick={() => openCompanion(t.url, t.label)}
-                className={cn(
-                  'rounded-md px-2 py-1 text-[11px] font-medium whitespace-nowrap transition-colors cursor-pointer',
-                  active
-                    ? 'bg-[var(--canvas)] text-[var(--fg)] shadow-sm'
-                    : 'text-[var(--fg-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--fg)]'
-                )}
-              >
-                {t.label}
-              </button>
-            );
-          })}
-        </div>
+    <AnimatePresence initial={false}>
+      {companionOpen ? (
+        <motion.aside
+          key="companion-panel"
+          initial={{ width: 0, opacity: 0 }}
+          animate={{ width: 480, opacity: 1 }}
+          exit={{ width: 0, opacity: 0 }}
+          transition={SPRING_SMOOTH}
+          className="shrink-0 h-full overflow-hidden border-l border-[var(--border)] bg-[var(--canvas)]"
+        >
+          <div className="w-[480px] h-full flex flex-col">
+            <div className="flex items-center justify-between gap-2 border-b border-[var(--border)] px-2.5 py-2 bg-[var(--shell)]">
+              <div className="flex items-center gap-0.5 overflow-x-auto">
+                {QUICK_TABS.map((t) => {
+                  let active = false;
+                  try {
+                    active = companionUrl.includes(new URL(t.url).hostname);
+                  } catch {
+                    active = false;
+                  }
+                  return (
+                    <button
+                      key={t.label}
+                      type="button"
+                      onClick={() => openCompanion(t.url, t.label)}
+                      className={cn(
+                        'relative rounded-lg px-2 py-1 text-[11px] font-medium whitespace-nowrap transition-colors cursor-pointer',
+                        active
+                          ? 'text-[var(--fg)]'
+                          : 'text-[var(--fg-muted)] hover:text-[var(--fg)]'
+                      )}
+                    >
+                      {active ? (
+                        <motion.span
+                          layoutId="companion-tab-active"
+                          transition={SPRING_SNAPPY}
+                          className="absolute inset-0 rounded-lg bg-[var(--canvas)] shadow-sm border border-[var(--border)]/70"
+                        />
+                      ) : null}
+                      <span className="relative z-10">{t.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
 
-        <div className="flex items-center gap-0.5 shrink-0">
-          {desktop ? (
-            <button
-              type="button"
-              onClick={() => setReloadKey((k) => k + 1)}
-              className="rounded p-1.5 text-[var(--fg-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--fg)] cursor-pointer"
-              title="刷新"
-            >
-              <RotateCw className="h-3.5 w-3.5" />
-            </button>
-          ) : null}
-          <button
-            type="button"
-            onClick={() => void openExternalUrl(companionUrl)}
-            className="rounded p-1.5 text-[var(--fg-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--fg)] cursor-pointer"
-            title="浏览器打开"
-          >
-            <ExternalLink className="h-3.5 w-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={closeCompanion}
-            className="rounded p-1.5 text-[var(--fg-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--fg)] cursor-pointer"
-            title="收起面板"
-          >
-            <X className="h-3.5 w-3.5" />
-          </button>
-        </div>
-      </div>
+              <div className="flex items-center gap-0.5 shrink-0">
+                {desktop ? (
+                  <motion.button
+                    type="button"
+                    whileTap={{ scale: 0.85, rotate: 90 }}
+                    onClick={() => setReloadKey((k) => k + 1)}
+                    className="rounded-md p-1.5 text-[var(--fg-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--fg)] cursor-pointer"
+                    title="刷新"
+                  >
+                    <RotateCw className="h-3.5 w-3.5" />
+                  </motion.button>
+                ) : null}
+                <button
+                  type="button"
+                  onClick={() => void openExternalUrl(companionUrl)}
+                  className="rounded-md p-1.5 text-[var(--fg-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--fg)] cursor-pointer"
+                  title="浏览器打开"
+                >
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={closeCompanion}
+                  className="rounded-md p-1.5 text-[var(--fg-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--fg)] cursor-pointer"
+                  title="收起面板"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
 
-      <div className="flex-1 min-h-0 relative bg-[var(--canvas)]">
-        {desktop ? (
-          <webview
-            key={`${companionUrl}-${reloadKey}`}
-            src={companionUrl}
-            partition="persist:google-hub"
-            allowpopups={true}
-            className="w-full h-full border-0"
-          />
-        ) : (
-          <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
-            <Globe className="h-8 w-8 text-[var(--fg-subtle)]" />
-            <div className="text-xs font-medium text-[var(--fg)]">网页模式不支持内嵌登录态</div>
-            <p className="text-[11px] text-[var(--fg-muted)] max-w-xs leading-relaxed">
-              桌面 EXE 版内置独立持久化登录会话，可直接在此使用 YouTube、NotebookLM、Flow 与 Colab。
-            </p>
-            <button
-              type="button"
-              onClick={() => void openExternalUrl(companionUrl)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--fg)] px-3 py-1.5 text-xs font-medium text-[var(--canvas)] cursor-pointer"
-            >
-              <ExternalLink className="h-3.5 w-3.5" />
-              打开官方网页
-            </button>
+            <div className="flex-1 min-h-0 relative bg-[var(--canvas)]">
+              {desktop ? (
+                <webview
+                  key={`${companionUrl}-${reloadKey}`}
+                  src={companionUrl}
+                  partition="persist:google-hub"
+                  allowpopups={true}
+                  className="w-full h-full border-0"
+                />
+              ) : (
+                <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
+                  <Globe className="h-8 w-8 text-[var(--fg-subtle)]" />
+                  <div className="text-xs font-medium text-[var(--fg)]">网页模式不支持内嵌登录态</div>
+                  <p className="text-[11px] text-[var(--fg-muted)] max-w-xs leading-relaxed">
+                    桌面版内置独立持久化登录会话，可直接在此使用 YouTube、NotebookLM、Flow 与 Colab。
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => void openExternalUrl(companionUrl)}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--fg)] px-3 py-1.5 text-xs font-medium text-[var(--canvas)] cursor-pointer"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" />
+                    打开官方网页
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
-        )}
-      </div>
-    </aside>
+        </motion.aside>
+      ) : null}
+    </AnimatePresence>
   );
 }

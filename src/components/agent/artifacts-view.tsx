@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import type { AgentArtifact } from '@/types';
 import { useAgentStore } from '@/store/use-agent-store';
 import { downloadTextFile } from '@/lib/storage-io';
+import { SpotlightCard } from '@/components/ui/spotlight-card';
 
 interface IndexedArtifact {
   sessionId: string;
@@ -60,12 +61,13 @@ export function ArtifactsView() {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {items.map(({ sessionId, sessionTitle, artifact }) => {
+            {items.map(({ sessionId, sessionTitle, artifact }, idx) => {
               if (artifact.type === 'image') {
                 return (
-                  <div
+                  <SpotlightCard
                     key={artifact.id}
-                    className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden"
+                    index={idx}
+                    className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden hover:border-[var(--border-strong)] transition-colors"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={artifact.dataUrl} alt={artifact.prompt} className="w-full h-48 object-cover bg-black" />
@@ -87,15 +89,16 @@ export function ArtifactsView() {
                         下载
                       </a>
                     </div>
-                  </div>
+                  </SpotlightCard>
                 );
               }
 
               if (artifact.type === 'notebook') {
                 return (
-                  <div
+                  <SpotlightCard
                     key={artifact.id}
-                    className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 flex flex-col justify-between gap-3"
+                    index={idx}
+                    className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 flex flex-col justify-between gap-3 hover:border-[var(--border-strong)] transition-colors"
                   >
                     <div className="flex items-start gap-2.5">
                       <FileCode2 className="h-5 w-5 text-amber-500 shrink-0 mt-0.5" />
@@ -126,14 +129,15 @@ export function ArtifactsView() {
                         下载
                       </button>
                     </div>
-                  </div>
+                  </SpotlightCard>
                 );
               }
 
               return (
-                <div
+                <SpotlightCard
                   key={artifact.id}
-                  className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 flex flex-col justify-between gap-3"
+                  index={idx}
+                  className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 flex flex-col justify-between gap-3 hover:border-[var(--border-strong)] transition-colors"
                 >
                   <div className="flex items-start gap-2.5">
                     <PlaySquare className="h-5 w-5 text-rose-500 shrink-0 mt-0.5" />
@@ -158,7 +162,7 @@ export function ArtifactsView() {
                       侧栏打开
                     </button>
                   </div>
-                </div>
+                </SpotlightCard>
               );
             })}
           </div>

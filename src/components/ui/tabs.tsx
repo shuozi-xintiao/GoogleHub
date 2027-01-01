@@ -1,6 +1,8 @@
 'use client';
 
 import * as React from 'react';
+import { motion } from 'motion/react';
+import { SPRING_SNAPPY } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
 export interface TabOption<T extends string> {
@@ -16,6 +18,8 @@ export interface TabsProps<T extends string> {
 }
 
 export function Tabs<T extends string>({ value, onChange, options, className }: TabsProps<T>) {
+  const pillId = React.useId();
+
   return (
     <div
       className={cn(
@@ -31,13 +35,18 @@ export function Tabs<T extends string>({ value, onChange, options, className }: 
             type="button"
             onClick={() => onChange(opt.value)}
             className={cn(
-              'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all cursor-pointer whitespace-nowrap',
-              active
-                ? 'bg-[var(--canvas)] text-[var(--fg)] shadow-sm'
-                : 'text-[var(--fg-muted)] hover:text-[var(--fg)]'
+              'relative inline-flex items-center gap-1.5 rounded-[10px] px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap',
+              active ? 'text-[var(--fg)]' : 'text-[var(--fg-muted)] hover:text-[var(--fg)]'
             )}
           >
-            {opt.label}
+            {active ? (
+              <motion.span
+                layoutId={pillId}
+                transition={SPRING_SNAPPY}
+                className="absolute inset-0 rounded-[10px] bg-[var(--canvas)] shadow-sm border border-[var(--border)]/60"
+              />
+            ) : null}
+            <span className="relative z-10 inline-flex items-center gap-1.5">{opt.label}</span>
           </button>
         );
       })}

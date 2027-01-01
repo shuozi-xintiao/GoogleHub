@@ -1,7 +1,9 @@
 'use client';
 
 import * as React from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import { Check, ChevronDown } from 'lucide-react';
+import { SPRING_SNAPPY } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
 export interface SelectOption {
@@ -17,7 +19,7 @@ export interface SelectProps {
   disabled?: boolean;
 }
 
-/** 全面替代原生直角 <select> 的圆角悬浮下拉组件 */
+/** 全面替代原生直角 <select> 的圆角弹簧悬浮下拉组件 */
 export function Select({
   className,
   options = [],
@@ -63,44 +65,58 @@ export function Select({
         <span className="truncate">{selected?.label ?? value ?? '请选择'}</span>
         <ChevronDown
           className={cn(
-            'h-3.5 w-3.5 shrink-0 text-[var(--fg-subtle)] transition-transform duration-150',
+            'h-3.5 w-3.5 shrink-0 text-[var(--fg-subtle)] transition-transform duration-200',
             open && 'rotate-180'
           )}
         />
       </button>
 
-      {open ? (
-        <div
-          style={{ boxShadow: 'var(--menu-shadow)' }}
-          className="absolute left-0 right-0 top-full z-50 mt-1.5 max-h-60 overflow-y-auto rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-1.5"
-          role="listbox"
-        >
-          {options.map((opt) => {
-            const active = opt.value === value;
-            return (
-              <button
-                key={opt.value}
-                type="button"
-                role="option"
-                aria-selected={active}
-                onClick={() => {
-                  onChange?.({ target: { value: opt.value } });
-                  setOpen(false);
-                }}
-                className={cn(
-                  'w-full flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left text-[13px] transition-colors cursor-pointer',
-                  active
-                    ? 'bg-[var(--accent-soft)] text-[var(--fg)] font-medium'
-                    : 'text-[var(--fg-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--fg)]'
-                )}
-              >
-                <span className="truncate">{opt.label}</span>
-                {active ? <Check className="h-3.5 w-3.5 shrink-0 text-[var(--fg)]" /> : null}
-              </button>
-            );
-          })}
-        </div>
-      ) : null}
+      <AnimatePresence>
+        {open ? (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.97, y: -6 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.97, y: -4 }}
+            transition={SPRING_SNAPPY}
+            style={{ boxShadow: 'var(--menu-shadow)', transformOrigin: 'top center' }}
+            className="absolute left-0 right-0 top-full z-50 mt-1.5 max-h-60 overflow-y-auto rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-1.5"
+            role="listbox"
+          >
+            {options.map((opt) => {
+              const active = opt.value === value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  role="option"
+                  aria-selected={active}
+                  onClick={() => {
+                    onChange?.({ target: { value: opt.value } });
+                    setOpen(false);
+                  }}
+                  className={cn(
+                    'w-full flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left text-[13px] transition-colors cursor-pointer',
+                    active
+                      ? 'bg-[var(--accent-soft)] text-[var(--fg)] font-medium'
+                      : 'text-[var(--fg-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--fg)]'
+                  )}
+                >
+                  <span className="truncate">{opt.label}</span>
+                  {active ? (
+                    <motion.span
+                      initial={{ scale: 0.5, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      transition={SPRING_SNAPPY}
+                    >
+                      <Check className="h-3.5 w-3.5 shrink-0 text-[var(--fg)]" />
+                    </motion.span>
+                  ) : null}
+                </button>
+              );
+            })}
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
     </div>
   );
 }
