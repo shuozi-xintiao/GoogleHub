@@ -16,11 +16,11 @@ jobs:
       matrix:
         include:
           - os: windows-latest
-            build_cmd: npx electron-builder --win
+            build_cmd: npx electron-builder --win --publish never
           - os: macos-latest
-            build_cmd: npx electron-builder --mac
+            build_cmd: npx electron-builder --mac --publish never
           - os: ubuntu-latest
-            build_cmd: npx electron-builder --linux
+            build_cmd: npx electron-builder --linux --publish never
 
     runs-on: ${{ matrix.os }}
     env:

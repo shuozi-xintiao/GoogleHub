@@ -5,6 +5,7 @@ import { motion, AnimatePresence, MotionConfig } from 'motion/react';
 import {
   PanelLeft,
   PanelRight,
+  Search,
   Minus,
   Square,
   Copy,
@@ -24,11 +25,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const theme = useAgentStore((s) => s.theme);
   const sidebarCollapsed = useAgentStore((s) => s.sidebarCollapsed);
   const companionOpen = useAgentStore((s) => s.companionOpen);
+  const engine = useAgentStore((s) => s.engine);
+  const detectedEngines = useAgentStore((s) => s.detectedEngines);
+  const agyUsage = useAgentStore((s) => s.agyUsage);
+  const integrations = useAgentStore((s) => s.integrations);
+
   const setSidebarCollapsed = useAgentStore((s) => s.setSidebarCollapsed);
   const openCompanion = useAgentStore((s) => s.openCompanion);
   const closeCompanion = useAgentStore((s) => s.closeCompanion);
   const createSession = useAgentStore((s) => s.createSession);
   const setActiveNav = useAgentStore((s) => s.setActiveNav);
+  const setCommandPaletteOpen = useAgentStore((s) => s.setCommandPaletteOpen);
 
   // Sync light / dark theme class on <html>
   React.useEffect(() => {
@@ -58,20 +65,42 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     };
   }, [createSession, setActiveNav]);
 
+  const apiReady = Boolean(integrations.gemini.enabled && integrations.gemini.apiKey.trim());
+  const engineReady =
+    engine === 'antigravity'
+      ? Boolean(detectedEngines?.agy.installed)
+      : engine === 'gemini-cli'
+        ? true
+        : apiReady;
+  const primaryQuota = agyUsage[0]?.remainingPct;
+  const telemetryLabel =
+    engine === 'antigravity'
+      ? detectedEngines?.agy.installed
+        ? primaryQuota !== undefined
+          ? `Antigravity · ${primaryQuota}%`
+          : 'Antigravity 就绪'
+        : 'Antigravity 未检测'
+      : engine === 'gemini-cli'
+        ? 'Gemini CLI'
+        : apiReady
+          ? 'Gemini API'
+          : '未配 API';
+
   return (
     <MotionConfig reducedMotion="user">
       <div className="h-screen w-screen overflow-hidden bg-[var(--shell)] text-[var(--fg)] flex flex-col transition-colors duration-250">
-        {/* Slim Top Frameless Bar */}
+        {/* Top Frameless Bar — zero duplicate actions */}
         <div
           style={desktop ? ({ WebkitAppRegion: 'drag' } as React.CSSProperties) : undefined}
           className={cn(
-            'h-10 shrink-0 flex items-center justify-between pr-3 select-none',
+            'h-10 shrink-0 flex items-center justify-between pr-3 select-none gap-3',
             isMac ? 'pl-[76px]' : 'pl-3'
           )}
         >
+          {/* Left: Sidebar toggle + collapsed home link */}
           <div
             style={desktop ? ({ WebkitAppRegion: 'no-drag' } as React.CSSProperties) : undefined}
-            className="flex items-center gap-1.5"
+            className="flex items-center gap-1.5 min-w-0"
           >
             <motion.button
               type="button"
@@ -84,25 +113,72 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </motion.button>
             <AnimatePresence initial={false}>
               {sidebarCollapsed ? (
-                <motion.span
+                <motion.button
                   key="collapsed-brand"
+                  type="button"
+                  onClick={() => setActiveNav('chat')}
                   initial={{ opacity: 0, x: -6 }}
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: -6 }}
                   transition={SPRING_SNAPPY}
-                  className="ml-1 inline-flex items-center gap-1.5 text-[12px] font-medium text-[var(--fg-muted)]"
+                  className="ml-0.5 inline-flex items-center gap-1.5 rounded-lg px-1.5 py-1 text-[12px] font-medium text-[var(--fg-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--fg)] transition-colors cursor-pointer"
+                  title="返回对话首页"
                 >
                   <HubLogo size={14} framed={false} />
                   GoogleHub
-                </motion.span>
+                </motion.button>
               ) : null}
             </AnimatePresence>
           </div>
 
+          {/* Center: Global Command Palette Trigger (Ctrl+K) */}
           <div
             style={desktop ? ({ WebkitAppRegion: 'no-drag' } as React.CSSProperties) : undefined}
-            className="flex items-center gap-0.5"
+            className="hidden sm:flex items-center justify-center flex-1 max-w-[340px]"
           >
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.98 }}
+              onClick={() => setCommandPaletteOpen(true)}
+              className="w-full flex items-center justify-between gap-2 rounded-full border border-[var(--border)] bg-[var(--canvas)]/70 hover:bg-[var(--canvas)] hover:border-[var(--border-strong)] px-3 py-1 text-[11.5px] text-[var(--fg-subtle)] hover:text-[var(--fg-secondary)] transition-colors cursor-pointer"
+              title="打开全局命令面板（搜索指令、权益、会话、操作）"
+            >
+              <span className="inline-flex items-center gap-1.5 truncate">
+                <Search className="h-3 w-3 shrink-0" />
+                <span className="truncate">搜索指令、权益、会话…</span>
+              </span>
+              <kbd className="shrink-0 rounded border border-[var(--border)] bg-[var(--surface-muted)] px-1.5 py-0.2 font-mono text-[9.5px] text-[var(--fg-muted)]">
+                {isMac ? '⌘K' : 'Ctrl K'}
+              </kbd>
+            </motion.button>
+          </div>
+
+          {/* Right: Live Telemetry Pill (opens Perks/Quota) + Companion toggle + Window controls */}
+          <div
+            style={desktop ? ({ WebkitAppRegion: 'no-drag' } as React.CSSProperties) : undefined}
+            className="flex items-center gap-1"
+          >
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.95 }}
+              onClick={() => setActiveNav('perks')}
+              className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--canvas)]/70 hover:bg-[var(--canvas)] hover:border-[var(--border-strong)] px-2.5 py-1 text-[11px] font-medium text-[var(--fg-secondary)] hover:text-[var(--fg)] transition-colors cursor-pointer tabular-nums"
+              title="查看本机引擎状态与实时账户配额"
+            >
+              <span className="relative inline-flex h-1.5 w-1.5">
+                {engineReady ? (
+                  <span className="hub-dot-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500" />
+                ) : null}
+                <span
+                  className={cn(
+                    'relative inline-flex h-1.5 w-1.5 rounded-full',
+                    engineReady ? 'bg-emerald-500' : 'bg-zinc-400'
+                  )}
+                />
+              </span>
+              <span>{telemetryLabel}</span>
+            </motion.button>
+
             <motion.button
               type="button"
               whileTap={{ scale: 0.9 }}
@@ -123,7 +199,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </motion.button>
 
             {desktop && !isMac ? (
-              <div className="ml-1.5 flex items-center">
+              <div className="ml-1 flex items-center">
                 <button
                   type="button"
                   onClick={() => void window.electronAPI?.windowMinimize()}

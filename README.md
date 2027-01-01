@@ -67,8 +67,15 @@ Google AI Pro 会员包含多项分散在不同网页与 CLI 中的权益（Anti
 | **Linux (x64)** | `GoogleHub-*-linux-x64.AppImage` / `.deb` | `AppImage` 免安装直跑，`.deb` 适合 Ubuntu / Debian |
 
 > [!TIP]
-> **v1.1.0 动效与视觉升级**
-> 全新升级 **Monochrome ECG 物理弹簧动效系统**（基于 `motion`）：建筑感径向渐隐点阵 + 实时心电地平线脉冲背景、Composer 聚焦/生成单色 conic-gradient 流光边框、侧边栏/Tabs/伴随面板液态共享元素滑块（`layoutId`）、零重渲染 60fps 鼠标跟随镜面高光卡片（Spotlight Card），以及工具执行微光进度条。尊重系统 `prefers-reduced-motion` 设置。
+> **v1.2.0 旗舰视觉与动效升级**
+> - **默认黑曜石深色美学**（支持一键切换高定浅色），全局按键去重精简、每个入口都直达真实功能。
+> - **实时交互 ECG 心电示波器画布**：静息呼吸脉搏、打字/点击注入真实扩散波峰、执行时切换高频遥测脉冲。
+> - **2×2 动态微预览 Bento 场景卡**：Nano Banana 扫描线框、YouTube 实时声波均衡器、Colab 闪烁终端、Antigravity/MCP 脉冲连线。
+> - **`Ctrl + K` 全局命令面板**（macOS `⌘K`）：Raycast 质感毛玻璃悬浮指挥台，键盘上下秒搜所有指令、权益、会话与操作（`Ctrl + N` 新建会话）。
+> - **代码块激光扫光复制与一键运行**：桌面端 Shell / PowerShell 代码块可直接点击「运行」并平滑展开输出抽屉。
+> - **可视化多权益脉冲调度轨道**：工具调用时以动态虚线箭头实时串联各节点执行状态。
+>
+> 尊重系统 `prefers-reduced-motion` 设置。
 
 > [!TIP]
 > **Windows SmartScreen「已保护你的电脑」提示说明**

@@ -9,7 +9,6 @@ import {
   FolderOpen,
   FolderPlus,
   Package,
-  Search,
   Pin,
   Trash2,
   Settings,
@@ -51,9 +50,6 @@ export function AgentSidebar() {
   const sessions = useAgentStore((s) => s.sessions);
   const activeSessionId = useAgentStore((s) => s.activeSessionId);
   const perkUsage = useAgentStore((s) => s.perkUsage);
-  const integrations = useAgentStore((s) => s.integrations);
-  const engine = useAgentStore((s) => s.engine);
-  const detectedEngines = useAgentStore((s) => s.detectedEngines);
 
   const setActiveNav = useAgentStore((s) => s.setActiveNav);
   const toggleTheme = useAgentStore((s) => s.toggleTheme);
@@ -65,36 +61,15 @@ export function AgentSidebar() {
   const togglePinSession = useAgentStore((s) => s.togglePinSession);
   const deleteSession = useAgentStore((s) => s.deleteSession);
   const openSettingsModal = useAgentStore((s) => s.openSettingsModal);
+  const requestComposerFocus = useAgentStore((s) => s.requestComposerFocus);
 
   const nowMs = useNow(60_000);
-  const [searchOpen, setSearchOpen] = React.useState(false);
-  const [query, setQuery] = React.useState('');
-
-  const apiReady = Boolean(integrations.gemini.enabled && integrations.gemini.apiKey.trim());
-  const engineReady =
-    engine === 'antigravity'
-      ? Boolean(detectedEngines?.agy.installed)
-      : engine === 'gemini-cli'
-        ? true
-        : apiReady;
-  const engineStatusLabel =
-    engine === 'antigravity'
-      ? detectedEngines?.agy.installed
-        ? 'Antigravity 就绪'
-        : 'Antigravity 未检测'
-      : engine === 'gemini-cli'
-        ? 'Gemini CLI 就绪'
-        : apiReady
-          ? 'API 就绪'
-          : '配置 API';
   const activatedCount = GOOGLE_PERKS.filter((p) => (perkUsage[p.id]?.count ?? 0) > 0).length;
 
-  const filteredSessions = [...sessions]
-    .filter((s) => (!query.trim() ? true : s.title.toLowerCase().includes(query.toLowerCase())))
-    .sort((a, b) => {
-      if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
-      return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
-    });
+  const sortedSessions = [...sessions].sort((a, b) => {
+    if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
+    return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
+  });
 
   const handleAddWorkspace = async () => {
     const picked = await pickLocalFolder();
@@ -130,31 +105,42 @@ export function AgentSidebar() {
         <motion.aside
           key="sidebar"
           initial={{ width: 0, opacity: 0 }}
-          animate={{ width: 248, opacity: 1 }}
+          animate={{ width: 244, opacity: 1 }}
           exit={{ width: 0, opacity: 0 }}
           transition={SPRING_SMOOTH}
           className="shrink-0 h-full overflow-hidden select-none"
         >
-          <div className="w-[248px] h-full flex flex-col px-3 pt-1 pb-2.5">
-            {/* Brand Row */}
-            <div className="flex items-center gap-2.5 px-2 pb-3">
+          <div className="w-[244px] h-full flex flex-col px-3 pt-1 pb-2.5">
+            {/* Clickable Brand Row -> Chat Home */}
+            <button
+              type="button"
+              onClick={() => setActiveNav('chat')}
+              className="flex items-center gap-2.5 px-2 pb-3 text-left cursor-pointer group"
+              title="返回对话首页"
+            >
               <HubLogo size={28} framed interactive />
-              <span className="truncate text-[14px] font-semibold tracking-tight text-[var(--fg)]">
+              <span className="truncate text-[14px] font-semibold tracking-tight text-[var(--fg)] group-hover:opacity-80 transition-opacity">
                 GoogleHub
               </span>
-            </div>
+            </button>
 
-            {/* Prominent New Chat Button */}
+            {/* Primary New Chat Button with shortcut hint */}
             <motion.button
               type="button"
               whileHover={{ y: -1 }}
               whileTap={{ scale: 0.98 }}
               transition={SPRING_SNAPPY}
-              onClick={() => createSession('新会话')}
-              className="mb-3 w-full flex items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--canvas)] px-3 py-2 text-[13px] font-medium text-[var(--fg)] shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:border-[var(--border-strong)] hover:bg-[var(--surface)] transition-colors cursor-pointer"
+              onClick={() => {
+                createSession('新会话');
+                requestComposerFocus();
+              }}
+              className="mb-3 w-full flex items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--canvas)] px-3 py-2 text-[12.5px] font-medium text-[var(--fg)] shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:border-[var(--border-strong)] hover:bg-[var(--surface)] transition-colors cursor-pointer"
             >
-              <PlusCircle className="h-4 w-4 text-[var(--fg-muted)]" />
-              新会话
+              <span className="inline-flex items-center gap-2">
+                <PlusCircle className="h-3.5 w-3.5 text-[var(--fg-muted)]" />
+                新会话
+              </span>
+              <kbd className="font-mono text-[9.5px] text-[var(--fg-subtle)]">Ctrl N</kbd>
             </motion.button>
 
             {/* Primary Navigation with shared liquid highlight */}
@@ -201,23 +187,26 @@ export function AgentSidebar() {
               <section className="space-y-1">
                 <div className="flex items-center justify-between px-2.5 pb-0.5">
                   <span className="text-[11px] font-medium text-[var(--fg-subtle)]">工作区</span>
-                  <motion.button
-                    type="button"
-                    whileTap={{ scale: 0.88 }}
-                    onClick={() => void handleAddWorkspace()}
-                    className="rounded-md p-1 text-[var(--fg-subtle)] hover:bg-[var(--surface-hover)] hover:text-[var(--fg)] transition-colors cursor-pointer"
-                    title="添加本地工作区目录"
-                  >
-                    <FolderPlus className="h-3.5 w-3.5" />
-                  </motion.button>
+                  {workspaces.length > 0 ? (
+                    <motion.button
+                      type="button"
+                      whileTap={{ scale: 0.88 }}
+                      onClick={() => void handleAddWorkspace()}
+                      className="rounded-md p-1 text-[var(--fg-subtle)] hover:bg-[var(--surface-hover)] hover:text-[var(--fg)] transition-colors cursor-pointer"
+                      title="添加本地工作区目录"
+                    >
+                      <FolderPlus className="h-3.5 w-3.5" />
+                    </motion.button>
+                  ) : null}
                 </div>
                 {workspaces.length === 0 ? (
                   <button
                     type="button"
                     onClick={() => void handleAddWorkspace()}
-                    className="w-full rounded-xl border border-dashed border-[var(--border)] px-2.5 py-2 text-left text-[11.5px] text-[var(--fg-subtle)] hover:border-[var(--border-strong)] hover:text-[var(--fg-secondary)] transition-colors cursor-pointer"
+                    className="w-full flex items-center gap-2 rounded-xl border border-dashed border-[var(--border)] px-2.5 py-2 text-left text-[11.5px] text-[var(--fg-subtle)] hover:border-[var(--border-strong)] hover:text-[var(--fg-secondary)] transition-colors cursor-pointer"
                   >
-                    + 添加本地工作区
+                    <FolderPlus className="h-3.5 w-3.5 shrink-0" />
+                    添加本地工作区
                   </button>
                 ) : (
                   workspaces.map((dir) => {
@@ -260,51 +249,18 @@ export function AgentSidebar() {
                 )}
               </section>
 
-              {/* Recent Sessions */}
+              {/* Recent Sessions (search unified in global Ctrl+K) */}
               <section className="space-y-1">
-                <div className="flex items-center justify-between px-2.5 pb-0.5">
+                <div className="px-2.5 pb-0.5">
                   <span className="text-[11px] font-medium text-[var(--fg-subtle)]">最近会话</span>
-                  <motion.button
-                    type="button"
-                    whileTap={{ scale: 0.88 }}
-                    onClick={() => {
-                      setSearchOpen((v) => !v);
-                      if (searchOpen) setQuery('');
-                    }}
-                    className="rounded-md p-1 text-[var(--fg-subtle)] hover:bg-[var(--surface-hover)] hover:text-[var(--fg)] transition-colors cursor-pointer"
-                    title="搜索会话"
-                  >
-                    <Search className="h-3.5 w-3.5" />
-                  </motion.button>
                 </div>
 
-                <AnimatePresence initial={false}>
-                  {searchOpen ? (
-                    <motion.div
-                      key="session-search"
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: 'auto', opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={SPRING_SNAPPY}
-                      className="overflow-hidden px-1.5"
-                    >
-                      <input
-                        value={query}
-                        onChange={(e) => setQuery(e.target.value)}
-                        placeholder="筛选历史会话…"
-                        className="mb-1 w-full rounded-xl border border-[var(--border)] bg-[var(--canvas)] px-2.5 py-1.5 text-xs text-[var(--fg)] placeholder:text-[var(--fg-subtle)] focus:outline-none focus:border-[var(--border-strong)]"
-                        autoFocus
-                      />
-                    </motion.div>
-                  ) : null}
-                </AnimatePresence>
-
-                {filteredSessions.length === 0 ? (
-                  <div className="px-2.5 py-3 text-[11px] text-[var(--fg-subtle)]">
-                    {query ? '无匹配会话' : '暂无历史会话'}
+                {sortedSessions.length === 0 ? (
+                  <div className="px-2.5 py-2.5 text-[11px] text-[var(--fg-subtle)]">
+                    暂无历史会话
                   </div>
                 ) : (
-                  filteredSessions.map((s) => {
+                  sortedSessions.map((s) => {
                     const active = activeNav === 'chat' && s.id === activeSessionId;
                     return (
                       <div
@@ -365,8 +321,8 @@ export function AgentSidebar() {
               </section>
             </div>
 
-            {/* Bottom Footer */}
-            <div className="pt-2.5 mt-2 border-t border-[var(--border)] flex items-center justify-between gap-1 px-1">
+            {/* Clean Footer: Settings + Theme toggle only (engine telemetry lives in topbar) */}
+            <div className="pt-2.5 mt-2 border-t border-[var(--border)] flex items-center justify-between gap-2 px-1">
               <button
                 type="button"
                 onClick={() => openSettingsModal('gemini')}
@@ -374,26 +330,13 @@ export function AgentSidebar() {
               >
                 <Settings className="h-3.5 w-3.5 text-[var(--fg-muted)]" />
                 <span>设置</span>
-                <span className="relative inline-flex h-1.5 w-1.5">
-                  {engineReady ? (
-                    <span className="hub-dot-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500" />
-                  ) : null}
-                  <span
-                    className={cn(
-                      'relative inline-flex h-1.5 w-1.5 rounded-full',
-                      engineReady ? 'bg-emerald-500' : 'bg-zinc-400'
-                    )}
-                    title={engineStatusLabel}
-                  />
-                </span>
               </button>
-              <span className="truncate text-[10.5px] text-[var(--fg-subtle)]">{engineStatusLabel}</span>
 
               <motion.button
                 type="button"
-                whileTap={{ scale: 0.88 }}
+                whileTap={{ scale: 0.9 }}
                 onClick={toggleTheme}
-                className="flex h-7 w-7 items-center justify-center rounded-lg text-[var(--fg-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--fg)] transition-colors cursor-pointer overflow-hidden"
+                className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[11.5px] text-[var(--fg-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--fg)] transition-colors cursor-pointer overflow-hidden"
                 title={theme === 'light' ? '切换到深色黑曜石模式' : '切换到浅色极简模式'}
               >
                 <AnimatePresence mode="wait" initial={false}>
@@ -404,9 +347,10 @@ export function AgentSidebar() {
                       animate={{ rotate: 0, scale: 1, opacity: 1 }}
                       exit={{ rotate: 60, scale: 0.6, opacity: 0 }}
                       transition={SPRING_SNAPPY}
-                      className="inline-flex"
+                      className="inline-flex items-center gap-1.5"
                     >
                       <Moon className="h-3.5 w-3.5" />
+                      <span>深色</span>
                     </motion.span>
                   ) : (
                     <motion.span
@@ -415,9 +359,10 @@ export function AgentSidebar() {
                       animate={{ rotate: 0, scale: 1, opacity: 1 }}
                       exit={{ rotate: -60, scale: 0.6, opacity: 0 }}
                       transition={SPRING_SNAPPY}
-                      className="inline-flex"
+                      className="inline-flex items-center gap-1.5"
                     >
                       <Sun className="h-3.5 w-3.5" />
+                      <span>浅色</span>
                     </motion.span>
                   )}
                 </AnimatePresence>

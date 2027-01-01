@@ -7,11 +7,13 @@ import {
   Square,
   Plus,
   Folder,
+  FolderPlus,
   Sparkles,
   ShieldCheck,
   ShieldAlert,
   Shield,
 } from 'lucide-react';
+import { toast } from 'sonner';
 import {
   type AgentEngine,
   type AgentFocusMode,
@@ -19,6 +21,7 @@ import {
 } from '@/types';
 import { GOOGLE_PERKS, SLASH_INTENTS } from '@/data/google-perks';
 import { useAgentStore } from '@/store/use-agent-store';
+import { pickLocalFolder } from '@/lib/desktop-bridge';
 import { resolveIcon } from '@/lib/icons';
 import { SPRING_SNAPPY } from '@/lib/motion';
 import { cn } from '@/lib/utils';
@@ -29,6 +32,7 @@ interface AgentComposerProps {
   onChange: (val: string) => void;
   onSend: (text?: string) => void;
   onStop?: () => void;
+  onTypingPulse?: () => void;
   loading: boolean;
   apiModel: string;
   onApiModelChange: (model: string) => void;
@@ -54,6 +58,7 @@ export function AgentComposer({
   onChange,
   onSend,
   onStop,
+  onTypingPulse,
   loading,
   apiModel,
   onApiModelChange,
@@ -66,6 +71,7 @@ export function AgentComposer({
   const agyModels = useAgentStore((s) => s.agyModels);
   const workspaces = useAgentStore((s) => s.workspaces);
   const activeWorkspace = useAgentStore((s) => s.activeWorkspace);
+  const addWorkspace = useAgentStore((s) => s.addWorkspace);
   const setActiveWorkspace = useAgentStore((s) => s.setActiveWorkspace);
   const permissionMode = useAgentStore((s) => s.permissionMode);
   const setPermissionMode = useAgentStore((s) => s.setPermissionMode);
@@ -73,10 +79,12 @@ export function AgentComposer({
   const setAgentMode = useAgentStore((s) => s.setAgentMode);
   const autoSelectPerks = useAgentStore((s) => s.autoSelectPerks);
   const setAutoSelectPerks = useAgentStore((s) => s.setAutoSelectPerks);
+  const composerFocusNonce = useAgentStore((s) => s.composerFocusNonce);
 
   const [popover, setPopover] = React.useState<'none' | 'slash' | 'perk'>('none');
   const [focused, setFocused] = React.useState(false);
   const textareaRef = React.useRef<HTMLTextAreaElement>(null);
+  const lastPulseRef = React.useRef(0);
 
   const modelChoices = agyModels.length > 0 ? agyModels : FALLBACK_AGY_MODELS;
 
@@ -86,6 +94,38 @@ export function AgentComposer({
     el.style.height = 'auto';
     el.style.height = `${Math.min(180, Math.max(centered ? 64 : 44, el.scrollHeight))}px`;
   }, [value, centered]);
+
+  React.useEffect(() => {
+    if (composerFocusNonce > 0) {
+      window.setTimeout(() => textareaRef.current?.focus(), 40);
+    }
+  }, [composerFocusNonce]);
+
+  const emitTypingPulse = () => {
+    if (!onTypingPulse) return;
+    const now = Date.now();
+    if (now - lastPulseRef.current > 120) {
+      lastPulseRef.current = now;
+      onTypingPulse();
+    }
+  };
+
+  const handlePickWorkspace = async () => {
+    const picked = await pickLocalFolder();
+    if (picked.ok && picked.path) {
+      addWorkspace(picked.path);
+      toast.success(`已切换工作区：${folderLabel(picked.path)}`);
+      return;
+    }
+    const manual = window.prompt(
+      '请输入本地工作区目录路径（如 ~/projects/my-app 或 D:\\projects\\my-app）：',
+      activeWorkspace || ''
+    );
+    if (manual?.trim()) {
+      addWorkspace(manual.trim());
+      toast.success('已添加工作区');
+    }
+  };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Escape') {
@@ -153,12 +193,19 @@ export function AgentComposer({
     { value: 'creator', label: '创作模式', description: '侧重生图、视频与播客脚本' },
   ];
 
-  const workspaceOptions: DropdownOption<string>[] = workspaces.map((w) => ({
-    value: w,
-    label: folderLabel(w),
-    description: w,
-    icon: <Folder className="h-3.5 w-3.5 text-[var(--fg-muted)]" />,
-  }));
+  const workspaceOptions: DropdownOption<string>[] = [
+    ...workspaces.map((w) => ({
+      value: w,
+      label: folderLabel(w),
+      description: w,
+      icon: <Folder className="h-3.5 w-3.5 text-[var(--fg-muted)]" />,
+    })),
+    {
+      value: '__ADD_NEW__',
+      label: '添加新工作区目录…',
+      icon: <FolderPlus className="h-3.5 w-3.5 text-[var(--fg-muted)]" />,
+    },
+  ];
 
   const agyModelOptions: DropdownOption<string>[] = modelChoices.map((m) => ({
     value: m.id,
@@ -173,19 +220,35 @@ export function AgentComposer({
   const menuDirection = centered ? 'down' : 'up';
 
   return (
-    <div className={cn('relative w-full', centered ? 'max-w-[700px] mx-auto' : 'max-w-[760px] mx-auto')}>
-      {/* Above-composer Context Selectors */}
+    <div className={cn('relative w-full', centered ? 'max-w-[740px] mx-auto' : 'max-w-[760px] mx-auto')}>
+      {/* Above-composer Context Controls */}
       {centered ? (
         <div className="mb-2.5 flex flex-wrap items-center gap-1.5 px-1">
-          <DropdownSelect
-            value={activeWorkspace}
-            onChange={setActiveWorkspace}
-            options={workspaceOptions}
-            placeholder="无工作区"
-            direction="down"
-            prefixIcon={<Folder className="h-3.5 w-3.5 text-[var(--fg-muted)]" />}
-            menuClassName="min-w-[240px]"
-          />
+          {workspaces.length === 0 ? (
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.96 }}
+              onClick={() => void handlePickWorkspace()}
+              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-medium text-[var(--fg-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--fg)] transition-colors cursor-pointer"
+              title="直接选择本地项目目录"
+            >
+              <FolderPlus className="h-3.5 w-3.5 text-[var(--fg-muted)]" />
+              <span>绑定工作区</span>
+            </motion.button>
+          ) : (
+            <DropdownSelect
+              value={activeWorkspace}
+              onChange={(v) => {
+                if (v === '__ADD_NEW__') void handlePickWorkspace();
+                else setActiveWorkspace(v);
+              }}
+              options={workspaceOptions}
+              placeholder="选择工作区"
+              direction="down"
+              prefixIcon={<Folder className="h-3.5 w-3.5 text-[var(--fg-muted)]" />}
+              menuClassName="min-w-[240px]"
+            />
+          )}
 
           <DropdownSelect
             value={agentMode}
@@ -201,7 +264,7 @@ export function AgentComposer({
             whileTap={{ scale: 0.95 }}
             onClick={() => setAutoSelectPerks(!autoSelectPerks)}
             className={cn(
-              'ml-1 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11.5px] font-medium transition-colors cursor-pointer',
+              'ml-0.5 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11.5px] font-medium transition-colors cursor-pointer',
               autoSelectPerks
                 ? 'border-[var(--border-strong)] bg-[var(--accent-soft)] text-[var(--fg)]'
                 : 'border-[var(--border)] bg-transparent text-[var(--fg-subtle)] hover:text-[var(--fg)]'
@@ -317,6 +380,7 @@ export function AgentComposer({
             onChange={(e) => {
               const v = e.target.value;
               onChange(v);
+              emitTypingPulse();
               if (v === '/') setPopover('slash');
               else if (v.endsWith('@')) setPopover('perk');
               else if (popover !== 'none' && !v.includes('/') && !v.includes('@')) setPopover('none');

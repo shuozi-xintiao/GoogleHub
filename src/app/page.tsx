@@ -2,14 +2,6 @@
 
 import * as React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import {
-  Image as ImageIcon,
-  PlaySquare,
-  Cpu,
-  BookOpen,
-  Film,
-  Terminal,
-} from 'lucide-react';
 import type { AgentToolStep, AutomatedTask } from '@/types';
 import { useAgentStore } from '@/store/use-agent-store';
 import { runOrchestratorAgent } from '@/lib/agent/orchestrator';
@@ -34,20 +26,14 @@ import { PerksView } from '@/components/agent/perks-view';
 import { AutomationsView } from '@/components/agent/automations-view';
 import { ArtifactsView } from '@/components/agent/artifacts-view';
 import { SettingsModal } from '@/components/agent/settings-modal';
-import { EcgAmbient } from '@/components/ui/ecg-ambient';
-import { EASE_OUT_EXPO, SPRING_SNAPPY } from '@/lib/motion';
-
-const QUICK_CAPABILITY_PILLS = [
-  { label: 'Nano Banana 生图', icon: ImageIcon, prompt: '/生图 极简高质感 16:9 科技封面海报，柔和蓝紫光线，干净无杂字' },
-  { label: 'YouTube 解析', icon: PlaySquare, prompt: '/看视频 请帮我解析这个 YouTube 视频的核心架构与关键步骤：' },
-  { label: 'Colab GPU', icon: Cpu, prompt: '/Colab 生成一个检查 GPU 型号并演示 Gemini API 批量处理的 Notebook' },
-  { label: 'NotebookLM', icon: BookOpen, prompt: '/调研播客 整理「如何充分发挥 Google AI Pro 全家桶效率」的研究笔记与播客提纲' },
-  { label: 'Flow 视频', icon: Film, prompt: '为一款极简 AI 桌面助手设计一段 10 秒 Flow/Veo 宣传片分镜 Prompt 并在右侧打开 Flow' },
-  { label: '本地代码', icon: Terminal, prompt: '/写代码 查看当前工作区目录结构并总结核心模块' },
-];
+import { CommandPalette } from '@/components/agent/command-palette';
+import { EcgPulseCanvas } from '@/components/ui/ecg-pulse-canvas';
+import { BentoScenarios } from '@/components/ui/bento-scenarios';
+import { EASE_OUT_EXPO } from '@/lib/motion';
 
 export default function AgentWorkspacePage() {
   const hasHydrated = useAgentStore((s) => s.hasHydrated);
+  const theme = useAgentStore((s) => s.theme);
   const activeNav = useAgentStore((s) => s.activeNav);
   const engine = useAgentStore((s) => s.engine);
   const agyModel = useAgentStore((s) => s.agyModel);
@@ -71,10 +57,12 @@ export default function AgentWorkspacePage() {
   const markAutomatedTaskRun = useAgentStore((s) => s.markAutomatedTaskRun);
   const recordPerkUsage = useAgentStore((s) => s.recordPerkUsage);
   const openCompanion = useAgentStore((s) => s.openCompanion);
+  const requestComposerFocus = useAgentStore((s) => s.requestComposerFocus);
 
   const [input, setInput] = React.useState('');
   const [apiModel, setApiModel] = React.useState('gemini-2.5-pro');
   const [loading, setLoading] = React.useState(false);
+  const [pulseNonce, setPulseNonce] = React.useState(0);
   const scrollRef = React.useRef<HTMLDivElement>(null);
   const abortRef = React.useRef<(() => void) | null>(null);
 
@@ -445,17 +433,20 @@ export default function AgentWorkspacePage() {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
-                className="relative flex-1 flex flex-col items-center justify-center px-6 pb-10 overflow-hidden"
+                className="relative flex-1 flex flex-col items-center justify-center px-6 py-8 overflow-y-auto overflow-x-hidden"
               >
-                <EcgAmbient active={loading} />
-                <div className="relative z-10 w-full max-w-[700px] space-y-6">
+                <EcgPulseCanvas active={loading} pulseNonce={pulseNonce} theme={theme} />
+                <div className="relative z-10 w-full max-w-[740px] space-y-5">
                   <motion.div
                     initial={{ opacity: 0, y: 14 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.42, ease: EASE_OUT_EXPO }}
-                    className="flex items-center justify-center"
+                    className="flex flex-col items-center justify-center text-center gap-2"
                   >
-                    <h1 className="text-[30px] font-semibold tracking-tight text-[var(--fg)]">
+                    <span className="font-mono text-[10px] tracking-[0.22em] uppercase text-[var(--fg-subtle)]">
+                      Autonomous Google Pro Workspace
+                    </span>
+                    <h1 className="hub-hero-gradient text-[32px] sm:text-[36px] font-semibold tracking-tight leading-tight">
                       我们今天要做什么？
                     </h1>
                   </motion.div>
@@ -470,6 +461,7 @@ export default function AgentWorkspacePage() {
                       onChange={setInput}
                       onSend={(t) => void handleSend(t)}
                       onStop={handleStop}
+                      onTypingPulse={() => setPulseNonce((n) => n + 1)}
                       loading={loading}
                       apiModel={apiModel}
                       onApiModelChange={setApiModel}
@@ -477,40 +469,13 @@ export default function AgentWorkspacePage() {
                     />
                   </motion.div>
 
-                  <div className="space-y-2.5 pt-1">
-                    <motion.div
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      transition={{ duration: 0.4, delay: 0.14 }}
-                      className="text-center text-[11px] text-[var(--fg-subtle)]"
-                    >
-                      直接输入目标，AI 会按需自主调度以下权益 · 也可点击快速示例
-                    </motion.div>
-                    <div className="flex flex-wrap items-center justify-center gap-2">
-                      {QUICK_CAPABILITY_PILLS.map((pill, idx) => {
-                        const Icon = pill.icon;
-                        return (
-                          <motion.button
-                            key={pill.label}
-                            type="button"
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{
-                              ...SPRING_SNAPPY,
-                              delay: 0.16 + idx * 0.035,
-                            }}
-                            whileHover={{ y: -2 }}
-                            whileTap={{ scale: 0.96 }}
-                            onClick={() => setInput(pill.prompt)}
-                            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)]/85 backdrop-blur-sm px-3 py-1.5 text-[12px] text-[var(--fg-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--surface)] hover:text-[var(--fg)] transition-colors cursor-pointer shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
-                          >
-                            <Icon className="h-3.5 w-3.5 text-[var(--fg-muted)]" />
-                            {pill.label}
-                          </motion.button>
-                        );
-                      })}
-                    </div>
-                  </div>
+                  <BentoScenarios
+                    onSelectPrompt={(prompt) => {
+                      setInput(prompt);
+                      setPulseNonce((n) => n + 1);
+                      requestComposerFocus();
+                    }}
+                  />
                 </div>
               </motion.div>
             ) : (
@@ -554,6 +519,14 @@ export default function AgentWorkspacePage() {
       </main>
 
       <SettingsModal />
+      <CommandPalette
+        onSelectPrompt={(p) => {
+          setActiveNav('chat');
+          setInput(p);
+          setPulseNonce((n) => n + 1);
+          requestComposerFocus();
+        }}
+      />
     </div>
   );
 }

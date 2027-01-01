@@ -38,12 +38,14 @@ function StepsTrace({ steps }: { steps: AgentToolStep[] }) {
   const hasError = steps.some((s) => s.status === 'error');
 
   return (
-    <div className="mb-3 rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] overflow-hidden">
+    <div className="mb-3 rounded-2xl border border-[var(--border)] bg-[var(--surface-muted)] overflow-hidden">
       {running ? <div className="hub-shimmer-bar" /> : null}
+
+      {/* Header Toggle */}
       <button
         type="button"
         onClick={() => setExpanded((prev) => !prev)}
-        className="w-full flex items-center justify-between gap-2 px-3 py-2 text-[12px] text-[var(--fg-secondary)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
+        className="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 text-[12px] text-[var(--fg-secondary)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
       >
         <span className="flex items-center gap-2 min-w-0">
           {running ? (
@@ -55,8 +57,8 @@ function StepsTrace({ steps }: { steps: AgentToolStep[] }) {
           )}
           <span className="truncate font-medium">
             {running
-              ? `正在调度 ${steps[steps.length - 1].title}…`
-              : `已调度 ${steps.length} 项 Google / MCP 能力`}
+              ? `正在协同调度 ${steps[steps.length - 1].title}…`
+              : `已协同调度 ${steps.length} 项 Google / MCP 能力`}
           </span>
         </span>
         <ChevronRight
@@ -67,6 +69,65 @@ function StepsTrace({ steps }: { steps: AgentToolStep[] }) {
         />
       </button>
 
+      {/* Kinetic Horizontal Multi-Perk Pipeline Track */}
+      <div className="px-3.5 pb-2.5 pt-0.5 overflow-x-auto">
+        <div className="inline-flex items-center gap-0 min-w-max">
+          {steps.map((s, idx) => {
+            const perk = PERK_MAP.get(s.perkId);
+            const Icon = resolveIcon(perk?.icon ?? 'Sparkles');
+            const isRun = s.status === 'running';
+            const isDone = s.status === 'done';
+            return (
+              <React.Fragment key={s.id}>
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={SPRING_SNAPPY}
+                  className={cn(
+                    'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10.5px] font-medium transition-colors',
+                    isRun
+                      ? 'border-[var(--border-strong)] bg-[var(--canvas)] text-[var(--fg)] shadow-sm'
+                      : isDone
+                        ? 'border-[var(--border)] bg-[var(--canvas)]/70 text-[var(--fg-secondary)]'
+                        : 'border-rose-500/35 bg-rose-500/10 text-rose-500'
+                  )}
+                >
+                  {isRun ? (
+                    <span className="relative inline-flex h-1.5 w-1.5">
+                      <span className="hub-dot-ping absolute inline-flex h-full w-full rounded-full bg-[var(--fg)]" />
+                      <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[var(--fg)]" />
+                    </span>
+                  ) : isDone ? (
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                  ) : (
+                    <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />
+                  )}
+                  <Icon className="h-3 w-3 shrink-0 opacity-80" />
+                  <span className="max-w-[120px] truncate">{s.title}</span>
+                </motion.div>
+
+                {idx < steps.length - 1 ? (
+                  <svg className="w-6 h-3 text-[var(--fg-subtle)] shrink-0" viewBox="0 0 24 12" fill="none">
+                    <line
+                      x1="1"
+                      y1="6"
+                      x2="21"
+                      y2="6"
+                      stroke="currentColor"
+                      strokeWidth="1.2"
+                      className={isRun || steps[idx + 1]?.status === 'running' ? 'hub-pipeline-dash' : undefined}
+                      strokeDasharray={isDone ? undefined : '3 3'}
+                    />
+                    <path d="M18 3L22 6L18 9" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                ) : null}
+              </React.Fragment>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Expandable Detail Logs */}
       <AnimatePresence initial={false}>
         {expanded ? (
           <motion.div
@@ -82,7 +143,7 @@ function StepsTrace({ steps }: { steps: AgentToolStep[] }) {
                 const perk = PERK_MAP.get(s.perkId);
                 const Icon = resolveIcon(perk?.icon ?? 'Sparkles');
                 return (
-                  <div key={s.id} className="px-3 py-2 space-y-1 text-[11px]">
+                  <div key={s.id} className="px-3.5 py-2.5 space-y-1 text-[11px]">
                     <div className="flex items-center justify-between gap-2">
                       <span className="flex items-center gap-2 min-w-0 text-[var(--fg)] font-medium">
                         <Icon className="h-3.5 w-3.5 text-[var(--fg-muted)] shrink-0" />

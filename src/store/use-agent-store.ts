@@ -91,7 +91,7 @@ const defaultIntegrations: IntegrationSettings = {
 function buildInitialPersisted(): HubPersistedState {
   return {
     schemaVersion: HUB_SCHEMA_VERSION,
-    theme: 'light',
+    theme: 'dark',
     engine: 'antigravity',
     agyModel: 'gemini-4-neon-high',
     autoSelectPerks: true,
@@ -118,6 +118,8 @@ interface AgentUiState {
   companionTitle: string;
   settingsModalOpen: boolean;
   settingsInitialTab: 'gemini' | 'mcp' | 'desktop';
+  commandPaletteOpen: boolean;
+  composerFocusNonce: number;
   sidebarCollapsed: boolean;
   detectedEngines: DetectedEngines | null;
   agyModels: AgyModelOption[];
@@ -172,6 +174,8 @@ interface AgentStoreActions {
   closeCompanion: () => void;
   openSettingsModal: (tab?: 'gemini' | 'mcp' | 'desktop') => void;
   setSettingsModalOpen: (open: boolean) => void;
+  setCommandPaletteOpen: (open: boolean) => void;
+  requestComposerFocus: () => void;
 
   // Settings
   updateGeminiSettings: (patch: Partial<GeminiApiSettings>) => void;
@@ -200,6 +204,8 @@ export const useAgentStore = create<AgentStore>()(
       companionTitle: 'YouTube',
       settingsModalOpen: false,
       settingsInitialTab: 'gemini',
+      commandPaletteOpen: false,
+      composerFocusNonce: 0,
       sidebarCollapsed: false,
       detectedEngines: null,
       agyModels: [],
@@ -393,6 +399,9 @@ export const useAgentStore = create<AgentStore>()(
         set({ settingsModalOpen: true, settingsInitialTab: tab }),
 
       setSettingsModalOpen: (open) => set({ settingsModalOpen: open }),
+      setCommandPaletteOpen: (commandPaletteOpen) => set({ commandPaletteOpen }),
+      requestComposerFocus: () =>
+        set((s) => ({ composerFocusNonce: s.composerFocusNonce + 1 })),
 
       updateGeminiSettings: (patch) =>
         set((state) => ({
@@ -533,7 +542,7 @@ export const useAgentStore = create<AgentStore>()(
         return {
           ...current,
           ...p,
-          theme: p.theme ?? 'light',
+          theme: p.theme ?? 'dark',
           engine: p.engine ?? 'antigravity',
           agyModel: p.agyModel ?? 'gemini-4-neon-high',
           autoSelectPerks: p.autoSelectPerks ?? true,

@@ -193,15 +193,20 @@ html.dark .hub-composer-beam::before {
 
 .hub-composer-beam.is-active {
   background: var(--border-strong);
+  box-shadow: 0 0 0 1px rgba(13, 13, 15, 0.08), 0 18px 44px -18px rgba(13, 13, 15, 0.22);
+}
+
+html.dark .hub-composer-beam.is-active {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 22px 58px -18px rgba(255, 255, 255, 0.14);
 }
 
 .hub-composer-beam.is-active::before {
   opacity: 1;
-  animation: hub-beam-spin 4.2s linear infinite;
+  animation: hub-beam-spin 3.8s linear infinite;
 }
 
 .hub-composer-beam.is-loading::before {
-  animation-duration: 1.9s;
+  animation-duration: 1.6s;
 }
 
 /* ===== 单色镜面高光卡片（Spotlight Card） ===== */
@@ -296,12 +301,121 @@ html.dark .hub-shimmer-bar::after {
   animation: hub-dot-ping 2.1s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
+/* ===== v1.2.0 高对比度英雄标题渐变 ===== */
+.hub-hero-gradient {
+  background: linear-gradient(180deg, #09090b 0%, #52525b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+html.dark .hub-hero-gradient {
+  background: linear-gradient(180deg, #ffffff 10%, #a1a1aa 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ===== 代码块复制激光扫光动效 ===== */
+@keyframes hub-code-sweep {
+  0% {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(180%);
+    opacity: 0;
+  }
+}
+
+.hub-code-sweep::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 60%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(16, 185, 129, 0.24),
+    rgba(255, 255, 255, 0.3),
+    transparent
+  );
+  animation: hub-code-sweep 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  pointer-events: none;
+}
+
+/* ===== 多权益脉冲调度轨道连线流动 ===== */
+@keyframes hub-pipeline-dash {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+.hub-pipeline-dash {
+  stroke-dasharray: 4 4;
+  animation: hub-pipeline-dash 0.9s linear infinite;
+}
+
+/* ===== Bento 微预览动效 ===== */
+@keyframes hub-scanline {
+  0%,
+  100% {
+    transform: translateY(0%);
+    opacity: 0.25;
+  }
+  50% {
+    transform: translateY(340%);
+    opacity: 0.95;
+  }
+}
+
+.hub-scanline {
+  animation: hub-scanline 2.6s ease-in-out infinite;
+}
+
+@keyframes hub-eq-bar {
+  0%,
+  100% {
+    transform: scaleY(0.28);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.hub-eq-bar {
+  transform-origin: bottom;
+  animation: hub-eq-bar 1.2s ease-in-out infinite;
+}
+
+@keyframes hub-cursor-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.hub-cursor-blink {
+  animation: hub-cursor-blink 0.95s steps(1) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hub-composer-beam.is-active::before,
   .hub-shimmer-bar::after,
   .hub-dot-ping,
   .hub-pulse-stream,
-  .hub-pulse-frame {
+  .hub-pulse-frame,
+  .hub-pipeline-dash,
+  .hub-scanline,
+  .hub-eq-bar,
+  .hub-cursor-blink {
     animation: none !important;
   }
 }
