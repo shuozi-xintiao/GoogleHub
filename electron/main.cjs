@@ -471,6 +471,9 @@ function setupIpcHandlers() {
     if (Array.isArray(req?.functionDeclarations) && req.functionDeclarations.length > 0) {
       body.tools = [{ functionDeclarations: req.functionDeclarations }];
     }
+    if (typeof req?.thinkingBudget === 'number' && model.startsWith('gemini-2.5')) {
+      body.generationConfig = { thinkingConfig: { thinkingBudget: Number(req.thinkingBudget) } };
+    }
 
     try {
       const endpoint = `${base}/v1beta/models/${encodeURIComponent(

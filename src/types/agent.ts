@@ -20,7 +20,21 @@ export type PermissionMode = 'full' | 'standard' | 'readonly';
 
 export type AgentFocusMode = 'all' | 'dev' | 'creator';
 
-export type ActiveNav = 'chat' | 'perks' | 'automations' | 'artifacts';
+export type ActiveNav = 'chat' | 'group' | 'perks' | 'automations' | 'artifacts';
+
+export type ThinkingLevel = 'low' | 'medium' | 'high';
+
+export type GroupAgentId = 'architect' | 'engineer' | 'designer' | 'critic';
+
+export interface GroupChatMessage {
+  id: string;
+  senderType: 'user' | 'agent' | 'summary';
+  agentId?: GroupAgentId;
+  senderName: string;
+  senderRole?: string;
+  content: string;
+  createdAt: string;
+}
 
 export type AgentEngine = 'antigravity' | 'gemini-api' | 'gemini-cli';
 

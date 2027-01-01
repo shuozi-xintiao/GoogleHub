@@ -25,9 +25,10 @@ import { CompanionPanel } from '@/components/agent/companion-panel';
 import { PerksView } from '@/components/agent/perks-view';
 import { AutomationsView } from '@/components/agent/automations-view';
 import { ArtifactsView } from '@/components/agent/artifacts-view';
+import { GroupChatView } from '@/components/agent/group-chat-view';
 import { SettingsModal } from '@/components/agent/settings-modal';
 import { CommandPalette } from '@/components/agent/command-palette';
-import { EcgPulseCanvas } from '@/components/ui/ecg-pulse-canvas';
+import { CodeSeaCanvas } from '@/components/ui/code-sea-canvas';
 import { BentoScenarios } from '@/components/ui/bento-scenarios';
 import { EASE_OUT_EXPO } from '@/lib/motion';
 
@@ -37,6 +38,7 @@ export default function AgentWorkspacePage() {
   const activeNav = useAgentStore((s) => s.activeNav);
   const engine = useAgentStore((s) => s.engine);
   const agyModel = useAgentStore((s) => s.agyModel);
+  const apiThinkingLevel = useAgentStore((s) => s.apiThinkingLevel);
   const agentMode = useAgentStore((s) => s.agentMode);
   const autoSelectPerks = useAgentStore((s) => s.autoSelectPerks);
   const permissionMode = useAgentStore((s) => s.permissionMode);
@@ -343,6 +345,7 @@ export default function AgentWorkspacePage() {
         history: historySnapshot,
         userText: text,
         model: apiModel,
+        thinkingLevel: apiThinkingLevel,
         agentMode,
         autoSelectPerks,
         permissionMode,
@@ -387,7 +390,18 @@ export default function AgentWorkspacePage() {
       <main className="flex-1 min-w-0 h-full flex overflow-hidden rounded-tl-2xl border-t border-l border-[var(--border)] bg-[var(--canvas)] transition-colors duration-250">
         <div className="flex-1 min-w-0 flex flex-col h-full relative">
           <AnimatePresence mode="wait" initial={false}>
-            {activeNav === 'perks' ? (
+            {activeNav === 'group' ? (
+              <motion.div
+                key="view-group"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
+                className="flex-1 min-h-0 h-full"
+              >
+                <GroupChatView apiModel={apiModel} />
+              </motion.div>
+            ) : activeNav === 'perks' ? (
               <motion.div
                 key="view-perks"
                 initial={{ opacity: 0, y: 8 }}
@@ -435,7 +449,7 @@ export default function AgentWorkspacePage() {
                 transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
                 className="relative flex-1 flex flex-col items-center justify-center px-6 py-8 overflow-y-auto overflow-x-hidden"
               >
-                <EcgPulseCanvas active={loading} pulseNonce={pulseNonce} theme={theme} />
+                <CodeSeaCanvas active={loading} pulseNonce={pulseNonce} theme={theme} />
                 <div className="relative z-10 w-full max-w-[740px] space-y-5">
                   <motion.div
                     initial={{ opacity: 0, y: 14 }}

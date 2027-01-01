@@ -6,6 +6,7 @@ import type {
   GooglePerkId,
   IntegrationSettings,
   PermissionMode,
+  ThinkingLevel,
 } from '@/types';
 import type {
   GeminiContent,
@@ -209,7 +210,7 @@ ${mcpSummary}
 ## 回答风格
 - 始终使用简洁、结构清晰的**简体中文**回答。
 - 优先真正执行工具，不要只是嘴上说“你可以去打开 XX 网站”。
-- 遇到以 \`/生图\`、\`/看视频\`、\`/写代码\`、\`/Colab\`、\`/调研播客\`、\`/MCP调度\` 开头的指令时，精准路由到对应工具。`;
+- 遇到以 \`/NanoBanana\`、\`/YouTube\`、\`/Antigravity\`、\`/Colab\`、\`/NotebookLM\`、\`/Flow\`、\`/MCP\`（或旧版 \`/生图\`、\`/看视频\`、\`/写代码\`、\`/调研播客\`、\`/MCP调度\`）开头的指令时，精准路由到对应工具。`;
 }
 
 function extractYoutubeId(url: string): string | undefined {
@@ -242,6 +243,7 @@ export async function runOrchestratorAgent(params: {
   history: ChatMessage[];
   userText: string;
   model: string;
+  thinkingLevel?: ThinkingLevel;
   agentMode?: AgentFocusMode;
   autoSelectPerks?: boolean;
   permissionMode?: PermissionMode;
@@ -253,6 +255,7 @@ export async function runOrchestratorAgent(params: {
     history,
     userText,
     model,
+    thinkingLevel = 'high',
     agentMode = 'all',
     autoSelectPerks = true,
     permissionMode = 'standard',
@@ -308,6 +311,9 @@ export async function runOrchestratorAgent(params: {
 
   let finalText = '';
 
+  const thinkingBudget =
+    thinkingLevel === 'low' ? 1024 : thinkingLevel === 'medium' ? 4096 : 16384;
+
   for (let round = 0; round < 6; round++) {
     const turn = await runGeminiAgentTurn({
       apiKey,
@@ -316,6 +322,7 @@ export async function runOrchestratorAgent(params: {
       systemInstruction,
       contents,
       functionDeclarations: autoSelectPerks ? AGENT_FUNCTION_DECLARATIONS : undefined,
+      thinkingBudget,
     });
 
     if (!turn.ok) {

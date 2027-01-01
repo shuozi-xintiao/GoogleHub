@@ -28,6 +28,7 @@ export interface ElectronGeminiAgentRequest {
   systemInstruction?: string;
   contents: GeminiContent[];
   functionDeclarations?: GeminiFunctionDeclaration[];
+  thinkingBudget?: number;
 }
 
 export interface ElectronGeminiAgentResponse {

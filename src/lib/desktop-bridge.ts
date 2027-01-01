@@ -113,6 +113,9 @@ export async function runGeminiAgentTurn(
   if (req.functionDeclarations?.length) {
     body.tools = [{ functionDeclarations: req.functionDeclarations }];
   }
+  if (typeof req.thinkingBudget === 'number' && model.startsWith('gemini-2.5')) {
+    body.generationConfig = { thinkingConfig: { thinkingBudget: req.thinkingBudget } };
+  }
 
   try {
     const endpoint = `${base}/v1beta/models/${encodeURIComponent(

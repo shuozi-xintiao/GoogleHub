@@ -123,7 +123,7 @@ const SCENARIOS: BentoScenario[] = [
     title: 'Nano Banana 视觉工坊',
     tag: '生图',
     description: '对话内直出海报、封面与 UI 概念图，支持实时预览与下载',
-    prompt: '/生图 极简高质感 16:9 科技封面海报，黑白与银色光影，干净无杂字',
+    prompt: '/NanoBanana 极简高质感 16:9 科技封面海报，黑白与银色光影，干净无杂字',
     preview: <ImageScanPreview />,
   },
   {
@@ -131,7 +131,7 @@ const SCENARIOS: BentoScenario[] = [
     title: 'YouTube + NotebookLM 研学',
     tag: '影音调研',
     description: '解析视频架构并生成播客提纲，右侧会员面板无广告观看',
-    prompt: '/看视频 请帮我拆解这个 YouTube 视频的核心架构，并整理成 NotebookLM 播客提纲：',
+    prompt: '/YouTube 请帮我拆解这个 YouTube 视频的核心架构，并整理成 NotebookLM 播客提纲：',
     preview: <WaveformPreview />,
   },
   {
@@ -147,7 +147,7 @@ const SCENARIOS: BentoScenario[] = [
     title: 'Antigravity 代码 & MCP 调度',
     tag: '本地工程',
     description: '安全读写工作区代码、运行构建测试并协同外部 MCP 工具',
-    prompt: '/写代码 分析当前工作区目录结构、排查潜在问题并给出重构方案',
+    prompt: '/Antigravity 分析当前工作区目录结构、排查潜在问题并给出重构方案',
     preview: <CircuitPreview />,
   },
 ];

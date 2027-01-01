@@ -93,6 +93,7 @@ export function parseAndValidateImportBundle(rawText: string): ParseImportResult
       theme: data.theme ?? 'light',
       engine: data.engine ?? 'antigravity',
       agyModel: data.agyModel ?? 'gemini-4-neon-high',
+      apiThinkingLevel: data.apiThinkingLevel ?? 'high',
       autoSelectPerks: data.autoSelectPerks ?? true,
       permissionMode: data.permissionMode ?? 'standard',
       agentMode: data.agentMode ?? 'all',
@@ -100,6 +101,11 @@ export function parseAndValidateImportBundle(rawText: string): ParseImportResult
       activeWorkspace: data.activeWorkspace ?? '',
       sessions: Array.isArray(data.sessions) ? data.sessions : [],
       activeSessionId: data.activeSessionId ?? null,
+      groupMessages: Array.isArray(data.groupMessages) ? data.groupMessages : [],
+      groupActiveAgents:
+        Array.isArray(data.groupActiveAgents) && data.groupActiveAgents.length
+          ? data.groupActiveAgents
+          : ['architect', 'engineer', 'designer', 'critic'],
       automations: Array.isArray(data.automations) ? data.automations : [],
       perkUsage: (data.perkUsage ?? {}) as HubPersistedState['perkUsage'],
       integrations: {

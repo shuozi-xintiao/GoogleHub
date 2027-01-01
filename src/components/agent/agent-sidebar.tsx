@@ -6,6 +6,7 @@ import {
   PlusCircle,
   Sparkles,
   Clock,
+  Users,
   FolderOpen,
   FolderPlus,
   Package,
@@ -49,6 +50,7 @@ export function AgentSidebar() {
   const activeWorkspace = useAgentStore((s) => s.activeWorkspace);
   const sessions = useAgentStore((s) => s.sessions);
   const activeSessionId = useAgentStore((s) => s.activeSessionId);
+  const groupActiveAgents = useAgentStore((s) => s.groupActiveAgents);
   const perkUsage = useAgentStore((s) => s.perkUsage);
 
   const setActiveNav = useAgentStore((s) => s.setActiveNav);
@@ -89,6 +91,12 @@ export function AgentSidebar() {
   };
 
   const navItems = [
+    {
+      id: 'group' as const,
+      label: 'Agent 群聊',
+      icon: Users,
+      meta: `${groupActiveAgents.length}人`,
+    },
     {
       id: 'perks' as const,
       label: '权益与插件',

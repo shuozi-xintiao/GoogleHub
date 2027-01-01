@@ -18,14 +18,21 @@ import {
   type AgentEngine,
   type AgentFocusMode,
   type PermissionMode,
+  type ThinkingLevel,
 } from '@/types';
 import { GOOGLE_PERKS, SLASH_INTENTS } from '@/data/google-perks';
 import { useAgentStore } from '@/store/use-agent-store';
 import { pickLocalFolder } from '@/lib/desktop-bridge';
+import {
+  findActiveGroupAndLevel,
+  groupAgyModels,
+  pickModelForGroupAndTier,
+} from '@/lib/model-groups';
 import { resolveIcon } from '@/lib/icons';
 import { SPRING_SNAPPY } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 import { DropdownSelect, type DropdownOption } from '@/components/ui/dropdown-select';
+import { ThinkingSlider } from '@/components/ui/thinking-slider';
 
 interface AgentComposerProps {
   value: string;
@@ -46,10 +53,19 @@ function folderLabel(dirPath: string): string {
 }
 
 const FALLBACK_AGY_MODELS = [
+  { id: 'gemini-4-neon-low', label: 'Gemini Neon (Low)' },
+  { id: 'gemini-4-neon-medium', label: 'Gemini Neon (Medium)' },
   { id: 'gemini-4-neon-high', label: 'Gemini Neon (High)' },
+  { id: 'gemini-4-neon-xhigh', label: 'Gemini Neon (XHigh)' },
+  { id: 'gemini-4-carbon-low', label: 'Gemini Carbon (Low)' },
   { id: 'gemini-4-carbon-medium', label: 'Gemini Carbon (Medium)' },
+  { id: 'gemini-4-carbon-high', label: 'Gemini Carbon (High)' },
+  { id: 'gemini-4-hydrogen-low', label: 'Gemini Hydrogen (Low)' },
+  { id: 'gemini-4-hydrogen-medium', label: 'Gemini Hydrogen (Medium)' },
   { id: 'gemini-4-hydrogen-high', label: 'Gemini Hydrogen (High)' },
   { id: 'gemini-pro-orchestrator-neon', label: 'Orchestrator (Neon)' },
+  { id: 'claude-sonnet-5-5-low', label: 'Claude Sonnet 5.5 (Low)' },
+  { id: 'claude-sonnet-5-5-medium', label: 'Claude Sonnet 5.5 (Medium)' },
   { id: 'claude-sonnet-5-5-high', label: 'Claude Sonnet 5.5 (High)' },
 ];
 
@@ -69,6 +85,8 @@ export function AgentComposer({
   const agyModel = useAgentStore((s) => s.agyModel);
   const setAgyModel = useAgentStore((s) => s.setAgyModel);
   const agyModels = useAgentStore((s) => s.agyModels);
+  const apiThinkingLevel = useAgentStore((s) => s.apiThinkingLevel);
+  const setApiThinkingLevel = useAgentStore((s) => s.setApiThinkingLevel);
   const workspaces = useAgentStore((s) => s.workspaces);
   const activeWorkspace = useAgentStore((s) => s.activeWorkspace);
   const addWorkspace = useAgentStore((s) => s.addWorkspace);
@@ -87,6 +105,11 @@ export function AgentComposer({
   const lastPulseRef = React.useRef(0);
 
   const modelChoices = agyModels.length > 0 ? agyModels : FALLBACK_AGY_MODELS;
+  const agyGroups = React.useMemo(() => groupAgyModels(modelChoices), [modelChoices]);
+  const activeAgy = React.useMemo(
+    () => findActiveGroupAndLevel(agyGroups, agyModel),
+    [agyGroups, agyModel]
+  );
 
   React.useEffect(() => {
     const el = textareaRef.current;
@@ -207,14 +230,24 @@ export function AgentComposer({
     },
   ];
 
-  const agyModelOptions: DropdownOption<string>[] = modelChoices.map((m) => ({
-    value: m.id,
-    label: m.label,
+  const agyBaseOptions: DropdownOption<string>[] = agyGroups.map((g) => ({
+    value: g.baseId,
+    label: g.baseLabel,
+    description:
+      g.levels.length > 1
+        ? `支持 ${g.levels.map((l) => l.labelZh).join(' / ')} 思考等级`
+        : '自动推理',
   }));
 
   const apiModelOptions: DropdownOption<string>[] = [
     { value: 'gemini-2.5-pro', label: 'Gemini 2.5 Pro', description: '深度推理与复杂调度' },
     { value: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash', description: '低延迟高速响应' },
+  ];
+
+  const apiThinkingStops = [
+    { value: 'low', label: '低' },
+    { value: 'medium', label: '中' },
+    { value: 'high', label: '高' },
   ];
 
   const menuDirection = centered ? 'down' : 'up';
@@ -453,26 +486,51 @@ export function AgentComposer({
                 title="切换执行引擎"
               />
 
-              {engine === 'antigravity' ? (
-                <DropdownSelect
-                  value={agyModel}
-                  onChange={setAgyModel}
-                  options={agyModelOptions}
-                  direction={menuDirection}
-                  align="right"
-                  triggerClassName="text-[var(--fg-muted)]"
-                  menuClassName="min-w-[226px]"
-                />
+              {engine === 'antigravity' && activeAgy ? (
+                <>
+                  <DropdownSelect
+                    value={activeAgy.group.baseId}
+                    onChange={(nextBaseId) => {
+                      const nextGroup = agyGroups.find((g) => g.baseId === nextBaseId);
+                      if (!nextGroup) return;
+                      const currentTier = activeAgy.group.levels[activeAgy.levelIndex]?.tier ?? 'high';
+                      setAgyModel(pickModelForGroupAndTier(nextGroup, currentTier));
+                    }}
+                    options={agyBaseOptions}
+                    direction={menuDirection}
+                    align="right"
+                    triggerClassName="text-[var(--fg-secondary)]"
+                    menuClassName="min-w-[216px]"
+                    title="选择基础模型（右侧滑条调节思考等级）"
+                  />
+                  {activeAgy.group.levels.length > 1 ? (
+                    <ThinkingSlider
+                      stops={activeAgy.group.levels.map((l) => ({
+                        value: l.modelId,
+                        label: l.labelZh,
+                      }))}
+                      value={activeAgy.group.levels[activeAgy.levelIndex]?.modelId ?? agyModel}
+                      onChange={setAgyModel}
+                    />
+                  ) : null}
+                </>
               ) : engine === 'gemini-api' ? (
-                <DropdownSelect
-                  value={apiModel}
-                  onChange={onApiModelChange}
-                  options={apiModelOptions}
-                  direction={menuDirection}
-                  align="right"
-                  triggerClassName="text-[var(--fg-muted)]"
-                  menuClassName="min-w-[216px]"
-                />
+                <>
+                  <DropdownSelect
+                    value={apiModel}
+                    onChange={onApiModelChange}
+                    options={apiModelOptions}
+                    direction={menuDirection}
+                    align="right"
+                    triggerClassName="text-[var(--fg-secondary)]"
+                    menuClassName="min-w-[216px]"
+                  />
+                  <ThinkingSlider
+                    stops={apiThinkingStops}
+                    value={apiThinkingLevel}
+                    onChange={(v) => setApiThinkingLevel(v as ThinkingLevel)}
+                  />
+                </>
               ) : null}
 
               <AnimatePresence mode="popLayout" initial={false}>

@@ -14,11 +14,14 @@ import {
   type DesktopSettings,
   type GeminiApiSettings,
   type GooglePerkId,
+  type GroupAgentId,
+  type GroupChatMessage,
   type HubPersistedState,
   type IntegrationSettings,
   type McpServerConfig,
   type PerkUsageRecord,
   type PermissionMode,
+  type ThinkingLevel,
 } from '@/types';
 import type { AgyModelOption, AgyUsageItem, DetectedEngines } from '@/types/electron';
 import { GOOGLE_PERKS } from '@/data/google-perks';
@@ -38,7 +41,7 @@ function createDefaultAutomations(): AutomatedTask[] {
       id: 'auto-repo-check',
       title: '每日代码工作区巡检',
       description: '自动检查当前工作区目录结构与 Git 状态，给出风险提醒与今日优先项。',
-      prompt: '/写代码 检查当前工作区的目录结构和 git status，总结最近变动并给出 3 条可立即执行的改进建议。',
+      prompt: '/Antigravity 检查当前工作区的目录结构和 git status，总结最近变动并给出 3 条可立即执行的改进建议。',
       schedule: 'daily',
       enabled: true,
     },
@@ -54,7 +57,7 @@ function createDefaultAutomations(): AutomatedTask[] {
       id: 'auto-yt-digest',
       title: 'YouTube 技术视频学习笔记',
       description: '配合会员无广告观看，把技术视频转化为结构化架构笔记与 NotebookLM 播客材料。',
-      prompt: '/调研播客 请帮我准备一份通用的「YouTube 开源项目视频拆解模板」，方便我贴链接后直接生成代码思路与播客大纲。',
+      prompt: '/NotebookLM 请帮我准备一份通用的「YouTube 开源项目视频拆解模板」，方便我贴链接后直接生成代码思路与播客大纲。',
       schedule: 'manual',
       enabled: true,
     },
@@ -94,6 +97,7 @@ function buildInitialPersisted(): HubPersistedState {
     theme: 'dark',
     engine: 'antigravity',
     agyModel: 'gemini-4-neon-high',
+    apiThinkingLevel: 'high',
     autoSelectPerks: true,
     permissionMode: 'standard',
     agentMode: 'all',
@@ -101,6 +105,8 @@ function buildInitialPersisted(): HubPersistedState {
     activeWorkspace: '',
     sessions: [],
     activeSessionId: null,
+    groupMessages: [],
+    groupActiveAgents: ['architect', 'engineer', 'designer', 'critic'],
     automations: createDefaultAutomations(),
     perkUsage: createInitialPerkUsage(),
     integrations: {
@@ -134,6 +140,7 @@ interface AgentStoreActions {
   toggleTheme: () => void;
   setEngine: (engine: AgentEngine) => void;
   setAgyModel: (model: string) => void;
+  setApiThinkingLevel: (level: ThinkingLevel) => void;
   setAutoSelectPerks: (enabled: boolean) => void;
   setPermissionMode: (mode: PermissionMode) => void;
   setAgentMode: (mode: AgentFocusMode) => void;
@@ -153,6 +160,12 @@ interface AgentStoreActions {
   togglePinSession: (id: string) => void;
   deleteSession: (id: string) => void;
   clearAllSessions: () => void;
+
+  // Multi-Agent Group Chat
+  appendGroupMessage: (msg: Omit<GroupChatMessage, 'id' | 'createdAt'>) => GroupChatMessage;
+  updateGroupMessage: (id: string, updater: (prev: GroupChatMessage) => GroupChatMessage) => void;
+  toggleGroupAgent: (agentId: GroupAgentId) => void;
+  clearGroupMessages: () => void;
   appendMessage: (sessionId: string, msg: Omit<ChatMessage, 'id' | 'createdAt'>) => ChatMessage;
   updateMessage: (
     sessionId: string,
@@ -218,6 +231,7 @@ export const useAgentStore = create<AgentStore>()(
       toggleTheme: () => set((s) => ({ theme: s.theme === 'light' ? 'dark' : 'light' })),
       setEngine: (engine) => set({ engine }),
       setAgyModel: (agyModel) => set({ agyModel }),
+      setApiThinkingLevel: (apiThinkingLevel) => set({ apiThinkingLevel }),
       setAutoSelectPerks: (autoSelectPerks) => set({ autoSelectPerks }),
       setPermissionMode: (permissionMode) => set({ permissionMode }),
       setAgentMode: (agentMode) => set({ agentMode }),
@@ -310,6 +324,35 @@ export const useAgentStore = create<AgentStore>()(
         }),
 
       clearAllSessions: () => set({ sessions: [], activeSessionId: null }),
+
+      appendGroupMessage: (msg) => {
+        const created: GroupChatMessage = {
+          ...msg,
+          id: createId('gmsg'),
+          createdAt: new Date().toISOString(),
+        };
+        set((state) => ({
+          groupMessages: [...state.groupMessages, created].slice(-120),
+        }));
+        return created;
+      },
+
+      updateGroupMessage: (id, updater) =>
+        set((state) => ({
+          groupMessages: state.groupMessages.map((m) => (m.id === id ? updater(m) : m)),
+        })),
+
+      toggleGroupAgent: (agentId) =>
+        set((state) => {
+          const exists = state.groupActiveAgents.includes(agentId);
+          if (exists && state.groupActiveAgents.length <= 1) return state;
+          const next = exists
+            ? state.groupActiveAgents.filter((a) => a !== agentId)
+            : [...state.groupActiveAgents, agentId];
+          return { groupActiveAgents: next };
+        }),
+
+      clearGroupMessages: () => set({ groupMessages: [] }),
 
       appendMessage: (sessionId, msg) => {
         const created: ChatMessage = {
@@ -464,6 +507,7 @@ export const useAgentStore = create<AgentStore>()(
           theme: s.theme,
           engine: s.engine,
           agyModel: s.agyModel,
+          apiThinkingLevel: s.apiThinkingLevel,
           autoSelectPerks: s.autoSelectPerks,
           permissionMode: s.permissionMode,
           agentMode: s.agentMode,
@@ -471,6 +515,8 @@ export const useAgentStore = create<AgentStore>()(
           activeWorkspace: s.activeWorkspace,
           sessions: s.sessions,
           activeSessionId: s.activeSessionId,
+          groupMessages: s.groupMessages,
+          groupActiveAgents: s.groupActiveAgents,
           automations: s.automations,
           perkUsage: s.perkUsage,
           integrations: s.integrations,
@@ -497,6 +543,7 @@ export const useAgentStore = create<AgentStore>()(
           theme: incoming.theme ?? current.theme,
           engine: incoming.engine ?? current.engine,
           agyModel: incoming.agyModel ?? current.agyModel,
+          apiThinkingLevel: incoming.apiThinkingLevel ?? current.apiThinkingLevel,
           autoSelectPerks: incoming.autoSelectPerks ?? current.autoSelectPerks,
           permissionMode: incoming.permissionMode ?? current.permissionMode,
           agentMode: incoming.agentMode ?? current.agentMode,
@@ -504,6 +551,10 @@ export const useAgentStore = create<AgentStore>()(
           activeWorkspace: incoming.activeWorkspace ?? current.activeWorkspace,
           sessions: incoming.sessions ?? [],
           activeSessionId: incoming.activeSessionId ?? incoming.sessions?.[0]?.id ?? null,
+          groupMessages: incoming.groupMessages ?? [],
+          groupActiveAgents: incoming.groupActiveAgents?.length
+            ? incoming.groupActiveAgents
+            : current.groupActiveAgents,
           automations: incoming.automations?.length ? incoming.automations : current.automations,
           perkUsage: { ...createInitialPerkUsage(), ...(incoming.perkUsage ?? {}) },
           integrations: {
@@ -526,6 +577,7 @@ export const useAgentStore = create<AgentStore>()(
         theme: state.theme,
         engine: state.engine,
         agyModel: state.agyModel,
+        apiThinkingLevel: state.apiThinkingLevel,
         autoSelectPerks: state.autoSelectPerks,
         permissionMode: state.permissionMode,
         agentMode: state.agentMode,
@@ -533,6 +585,8 @@ export const useAgentStore = create<AgentStore>()(
         activeWorkspace: state.activeWorkspace,
         sessions: state.sessions,
         activeSessionId: state.activeSessionId,
+        groupMessages: state.groupMessages,
+        groupActiveAgents: state.groupActiveAgents,
         automations: state.automations,
         perkUsage: state.perkUsage,
         integrations: state.integrations,
@@ -545,11 +599,17 @@ export const useAgentStore = create<AgentStore>()(
           theme: p.theme ?? 'dark',
           engine: p.engine ?? 'antigravity',
           agyModel: p.agyModel ?? 'gemini-4-neon-high',
+          apiThinkingLevel: p.apiThinkingLevel ?? 'high',
           autoSelectPerks: p.autoSelectPerks ?? true,
           permissionMode: p.permissionMode ?? 'standard',
           agentMode: p.agentMode ?? 'all',
           workspaces: Array.isArray(p.workspaces) && p.workspaces.length ? p.workspaces : current.workspaces,
           activeWorkspace: p.activeWorkspace ?? current.activeWorkspace,
+          groupMessages: Array.isArray(p.groupMessages) ? p.groupMessages : [],
+          groupActiveAgents:
+            Array.isArray(p.groupActiveAgents) && p.groupActiveAgents.length
+              ? p.groupActiveAgents
+              : ['architect', 'engineer', 'designer', 'critic'],
           automations:
             Array.isArray(p.automations) && p.automations.length
               ? p.automations

@@ -12,6 +12,7 @@ import {
   Moon,
   PanelRight,
   Clock,
+  Users,
   Package,
   MessageSquare,
   CornerDownLeft,
@@ -174,6 +175,15 @@ export function CommandPalette({
         keywords: 'companion panel webview 伴随',
         action: () =>
           companionOpen ? closeCompanion() : openCompanion('https://www.youtube.com', 'YouTube'),
+      },
+      {
+        id: 'sys-group',
+        group: '系统与工作区',
+        label: '进入 Agent 群聊（圆桌多角色协作）',
+        hint: '4 人协作',
+        icon: <Users className="h-3.5 w-3.5 text-[var(--fg-muted)]" />,
+        keywords: 'group chat 群聊 多agent 圆桌 讨论',
+        action: () => setActiveNav('group'),
       },
       {
         id: 'sys-perks',

@@ -5,20 +5,24 @@ import type {
   AutomatedTask,
   ConversationSession,
   GooglePerkId,
+  GroupAgentId,
+  GroupChatMessage,
   IntegrationSettings,
   PerkUsageRecord,
   PermissionMode,
+  ThinkingLevel,
 } from './agent';
 
 export * from './agent';
 
-export const HUB_SCHEMA_VERSION = 4 as const;
+export const HUB_SCHEMA_VERSION = 5 as const;
 
 export interface HubPersistedState {
   schemaVersion: number;
   theme: AppTheme;
   engine: AgentEngine;
   agyModel: string;
+  apiThinkingLevel: ThinkingLevel;
   autoSelectPerks: boolean;
   permissionMode: PermissionMode;
   agentMode: AgentFocusMode;
@@ -26,6 +30,8 @@ export interface HubPersistedState {
   activeWorkspace: string;
   sessions: ConversationSession[];
   activeSessionId: string | null;
+  groupMessages: GroupChatMessage[];
+  groupActiveAgents: GroupAgentId[];
   automations: AutomatedTask[];
   perkUsage: Record<GooglePerkId, PerkUsageRecord>;
   integrations: IntegrationSettings;

@@ -26,7 +26,7 @@ export const GOOGLE_PERKS: GooglePerk[] = [
     accentColor: 'amber',
     icon: 'Image',
     idleMicroTip: '让 Agent 直接为你的项目或视频生成 16:9 暗黑科技风视觉封面。',
-    suggestedPrompt: '/生图 极简暗黑科技风 16:9 应用主视觉海报，蓝紫霓虹微光，中心发光四芒星，干净无杂字',
+    suggestedPrompt: '/NanoBanana 极简暗黑科技风 16:9 应用主视觉海报，蓝紫霓虹微光，中心发光四芒星，干净无杂字',
     monthlyValueUsd: 6,
   },
   {
@@ -40,7 +40,7 @@ export const GOOGLE_PERKS: GooglePerk[] = [
     accentColor: 'rose',
     icon: 'PlaySquare',
     idleMicroTip: '粘贴任意技术教程视频链接，让 Agent 提炼代码架构并在侧栏继续观看。',
-    suggestedPrompt: '/看视频 请总结我接下来发你的 YouTube 视频的核心架构、关键时间点与可落地代码思路',
+    suggestedPrompt: '/YouTube 请总结我接下来发你的 YouTube 视频的核心架构、关键时间点与可落地代码思路',
     monthlyValueUsd: 8,
   },
   {
@@ -68,7 +68,7 @@ export const GOOGLE_PERKS: GooglePerk[] = [
     accentColor: 'emerald',
     icon: 'Terminal',
     idleMicroTip: '让 Agent 查看你当前工作区目录结构，或执行 git status 做快速审查。',
-    suggestedPrompt: '/写代码 检查当前工作区目录结构，列出关键模块并给出一条可执行的优化建议',
+    suggestedPrompt: '/Antigravity 检查当前工作区目录结构，列出关键模块并给出一条可执行的优化建议',
     monthlyValueUsd: 8,
   },
   {
@@ -82,7 +82,7 @@ export const GOOGLE_PERKS: GooglePerk[] = [
     accentColor: 'emerald',
     icon: 'BookOpen',
     idleMicroTip: '把本周阅读的长文汇总成结构化 Markdown，丢进 NotebookLM 生成双人播客。',
-    suggestedPrompt: '/调研播客 帮我把「Google AI Pro 如何结合 MCP 提升独立开发效率」整理成适合 NotebookLM 的深度资料与播客脚本',
+    suggestedPrompt: '/NotebookLM 帮我把「Google AI Pro 如何结合 MCP 提升独立开发效率」整理成适合 NotebookLM 的深度资料与播客脚本',
     monthlyValueUsd: 6,
   },
   {
@@ -96,7 +96,7 @@ export const GOOGLE_PERKS: GooglePerk[] = [
     accentColor: 'violet',
     icon: 'Film',
     idleMicroTip: '花 2 分钟生成一段 10 秒品牌片头镜头脚本，别浪费每月的 Flow 视频积分。',
-    suggestedPrompt: '请为一款暗黑极简 AI 桌面工作台设计一段 10 秒 Flow/Veo 宣传片分镜 Prompt 和配乐方向，并在右侧打开 Flow',
+    suggestedPrompt: '/Flow 请为一款暗黑极简 AI 桌面工作台设计一段 10 秒 Flow/Veo 宣传片分镜 Prompt 和配乐方向，并在右侧打开 Flow',
     monthlyValueUsd: 10,
   },
   {
@@ -138,7 +138,7 @@ export const GOOGLE_PERKS: GooglePerk[] = [
     accentColor: 'cyan',
     icon: 'Plug',
     idleMicroTip: '在设置页接入任意本地 MCP Server，Agent 即可自动发现并调用其全部工具。',
-    suggestedPrompt: '/MCP调度 检查当前已连接的 MCP 服务并告诉我可以用它完成哪些自动化任务',
+    suggestedPrompt: '/MCP 检查当前已连接的 MCP 服务并告诉我可以用它完成哪些自动化任务',
     monthlyValueUsd: 5,
   },
 ];
@@ -149,46 +149,53 @@ export const PERK_MAP = new Map<GooglePerkId, GooglePerk>(
 
 export const SLASH_INTENTS: SlashIntent[] = [
   {
-    cmd: '/生图',
+    cmd: '/YouTube',
+    label: 'YouTube 视频解析',
+    perkId: 'youtube',
+    hint: '粘贴视频链接提取要点、架构与代码思路',
+    template: '/YouTube 请帮我拆解这个 YouTube 视频的核心架构与关键步骤：',
+  },
+  {
+    cmd: '/NanoBanana',
     label: 'Nano Banana 生图',
     perkId: 'nano-banana',
     hint: '在对话内直接调用官方生图出图',
-    template: '/生图 ',
-  },
-  {
-    cmd: '/看视频',
-    label: '解析 YouTube 视频',
-    perkId: 'youtube',
-    hint: '粘贴视频链接提取要点与代码思路',
-    template: '/看视频 请解析这个 YouTube 视频的核心内容：',
-  },
-  {
-    cmd: '/写代码',
-    label: '本地代码与终端',
-    perkId: 'local-dev',
-    hint: '读写工作区文件或执行 PowerShell / CLI',
-    template: '/写代码 ',
+    template: '/NanoBanana ',
   },
   {
     cmd: '/Colab',
-    label: '生成 Colab Notebook',
+    label: 'Colab 云端 GPU',
     perkId: 'colab',
     hint: '生成可下载直跑 GPU 的 .ipynb 文件',
     template: '/Colab 帮我生成一个用于 ',
   },
   {
-    cmd: '/调研播客',
-    label: 'NotebookLM 资料包',
+    cmd: '/NotebookLM',
+    label: 'NotebookLM 调研播客',
     perkId: 'notebooklm',
     hint: '提炼结构化研究稿并在侧栏唤起 NotebookLM',
-    template: '/调研播客 围绕主题整理资料与播客脚本：',
+    template: '/NotebookLM 围绕主题整理资料与播客脚本：',
   },
   {
-    cmd: '/MCP调度',
-    label: '调用 MCP 工具',
+    cmd: '/Flow',
+    label: 'Flow / Veo 视频分镜',
+    perkId: 'flow-veo',
+    hint: '设计专业分镜 Prompt 并在侧栏打开 Flow',
+    template: '/Flow 为主题设计一段 10 秒视频分镜 Prompt 并打开 Flow：',
+  },
+  {
+    cmd: '/Antigravity',
+    label: 'Antigravity 本地工程',
+    perkId: 'local-dev',
+    hint: '读写工作区文件或执行 PowerShell / Shell / CLI',
+    template: '/Antigravity ',
+  },
+  {
+    cmd: '/MCP',
+    label: 'MCP 工具调度',
     perkId: 'mcp',
     hint: '调用已接入的本地或远程 MCP Server',
-    template: '/MCP调度 ',
+    template: '/MCP ',
   },
 ];
 
@@ -202,7 +209,7 @@ export const STARTER_PROMPTS: Array<{
     title: '用 Nano Banana 生成视觉稿',
     subtitle: '对话内直出图片，支持高清保存',
     perkId: 'nano-banana',
-    prompt: '/生图 极简暗黑科技风 16:9 封面海报，蓝紫微光玻璃质感，中央发光星标，干净无杂字',
+    prompt: '/NanoBanana 极简暗黑科技风 16:9 封面海报，蓝紫微光玻璃质感，中央发光星标，干净无杂字',
   },
   {
     title: '生成 Colab 云端 GPU 笔记本',
@@ -214,12 +221,12 @@ export const STARTER_PROMPTS: Array<{
     title: '巡检当前本地开发工作区',
     subtitle: '桌面端直读目录与运行终端',
     perkId: 'local-dev',
-    prompt: '/写代码 查看当前工作区根目录的文件结构，并用简洁中文总结项目组成',
+    prompt: '/Antigravity 查看当前工作区根目录的文件结构，并用简洁中文总结项目组成',
   },
   {
     title: '调研主题 + 联动 NotebookLM',
     subtitle: '输出资料稿并在右侧滑出官方界面',
     perkId: 'notebooklm',
-    prompt: '/调研播客 整理「独立开发者如何把 Google AI Pro 全部权益串成日常生产力」的深度资料与播客提纲',
+    prompt: '/NotebookLM 整理「独立开发者如何把 Google AI Pro 全部权益串成日常生产力」的深度资料与播客提纲',
   },
 ];
