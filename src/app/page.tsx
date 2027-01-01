@@ -65,6 +65,14 @@ export default function AgentWorkspacePage() {
   const [apiModel, setApiModel] = React.useState('gemini-2.5-pro');
   const [loading, setLoading] = React.useState(false);
   const [pulseNonce, setPulseNonce] = React.useState(0);
+  const [greeting, setGreeting] = React.useState('');
+
+  React.useEffect(() => {
+    const h = new Date().getHours();
+    setGreeting(
+      h < 5 ? '夜深了' : h < 11 ? '早上好' : h < 13 ? '中午好' : h < 18 ? '下午好' : '晚上好'
+    );
+  }, []);
   const scrollRef = React.useRef<HTMLDivElement>(null);
   const abortRef = React.useRef<(() => void) | null>(null);
 
@@ -457,11 +465,8 @@ export default function AgentWorkspacePage() {
                     transition={{ duration: 0.42, ease: EASE_OUT_EXPO }}
                     className="flex flex-col items-center justify-center text-center gap-2"
                   >
-                    <span className="font-mono text-[10px] tracking-[0.22em] uppercase text-[var(--fg-subtle)]">
-                      Autonomous Google Pro Workspace
-                    </span>
-                    <h1 className="hub-hero-gradient text-[32px] sm:text-[36px] font-semibold tracking-tight leading-tight">
-                      我们今天要做什么？
+                    <h1 className="font-serif text-[32px] sm:text-[38px] font-normal tracking-tight leading-tight text-[var(--fg)]">
+                      {greeting ? `${greeting}，` : ''}我们今天要做什么？
                     </h1>
                   </motion.div>
 

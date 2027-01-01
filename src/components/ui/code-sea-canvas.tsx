@@ -200,8 +200,8 @@ export function CodeSeaCanvas({
         ctx.beginPath();
         ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
         ctx.strokeStyle = isDark
-          ? `rgba(255, 255, 255, ${ringAlpha})`
-          : `rgba(13, 13, 15, ${ringAlpha})`;
+          ? `rgba(217, 119, 87, ${ringAlpha})`
+          : `rgba(201, 100, 66, ${ringAlpha})`;
         ctx.lineWidth = 1.1;
         ctx.stroke();
       }
@@ -232,10 +232,11 @@ export function CodeSeaCanvas({
           if (edgeMask < 0.04) continue;
 
           // Base calm glyph opacity
-          let alpha = (isDark ? 0.055 : 0.05) + tide * (isDark ? 0.095 : 0.075);
+          let alpha = (isDark ? 0.045 : 0.04) + tide * (isDark ? 0.075 : 0.06);
           let dispX = 0;
           let dispY = Math.sin(col * 0.35 + time * 1.1) * 1.6;
           let scaleBoost = 0;
+          let warm = 0;
 
           // Direct soft hover lens near cursor
           if (ptr.active) {
@@ -246,6 +247,7 @@ export function CodeSeaCanvas({
               const falloff = Math.pow(1 - pd / 130, 2);
               alpha += falloff * (isDark ? 0.32 : 0.24);
               scaleBoost += falloff * 0.24;
+              warm += falloff * 0.7;
               if (pd > 1) {
                 dispX += (pdx / pd) * falloff * 5.5;
                 dispY += (pdy / pd) * falloff * 5.5;
@@ -267,6 +269,7 @@ export function CodeSeaCanvas({
               const waveEnergy = Math.max(0, crest * crest) * fade;
               alpha += waveEnergy * (isDark ? 0.42 : 0.32);
               scaleBoost += waveEnergy * 0.34;
+              warm += waveEnergy;
               if (rd > 1) {
                 const push = Math.sin((band / waveWidth) * Math.PI) * 7.2 * fade;
                 dispX += (rdx / rd) * push;
@@ -294,9 +297,18 @@ export function CodeSeaCanvas({
             ctx.font = baseFont;
           }
 
-          ctx.fillStyle = isDark
-            ? `rgba(245, 245, 247, ${finalAlpha})`
-            : `rgba(13, 13, 15, ${finalAlpha})`;
+          // 波峰经过处字符暖橙染色（Claude 赤陶色）
+          const mix = Math.min(1, warm * 1.35);
+          const baseR = isDark ? 250 : 61;
+          const baseG = isDark ? 249 : 57;
+          const baseB = isDark ? 245 : 41;
+          const accR = isDark ? 230 : 201;
+          const accG = isDark ? 145 : 100;
+          const accB = isDark ? 111 : 66;
+          const cr = Math.round(baseR + (accR - baseR) * mix);
+          const cg = Math.round(baseG + (accG - baseG) * mix);
+          const cb = Math.round(baseB + (accB - baseB) * mix);
+          ctx.fillStyle = `rgba(${cr}, ${cg}, ${cb}, ${finalAlpha})`;
           ctx.fillText(glyph, drawX, drawY);
         }
       }
@@ -329,7 +341,7 @@ export function CodeSeaCanvas({
       <div
         className={cn(
           'absolute left-1/2 -top-28 h-[320px] w-[780px] -translate-x-1/2 rounded-full blur-3xl transition-opacity duration-500',
-          theme === 'dark' ? 'bg-white/[0.045]' : 'bg-black/[0.03]'
+          theme === 'dark' ? 'bg-[#d97757]/[0.06]' : 'bg-[#c96442]/[0.05]'
         )}
       />
 

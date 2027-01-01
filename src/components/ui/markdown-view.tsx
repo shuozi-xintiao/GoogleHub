@@ -71,25 +71,25 @@ function CodeBlock({ className, children }: { className?: string; children?: Rea
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={SPRING_SMOOTH}
-      className="my-3 overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-muted)] shadow-sm"
+      className="my-3 overflow-hidden rounded-xl border border-black/10 dark:border-white/10 bg-[#1f1e1d] shadow-sm"
     >
       {/* Monochrome Terminal Header with laser copy sweep */}
       <div
         className={cn(
-          'relative overflow-hidden flex items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--shell)] px-3.5 py-2 text-[10.5px] text-[var(--fg-muted)]'
+          'relative overflow-hidden flex items-center justify-between gap-2 border-b border-white/[0.07] bg-[#2a2926] px-3.5 py-2 text-[10.5px] text-[#a6a39a]'
         )}
       >
         {sweepKey > 0 ? <span key={sweepKey} className="hub-code-sweep pointer-events-none absolute inset-0" /> : null}
         <div className="relative z-10 flex items-center gap-2.5 min-w-0">
           <span className="flex items-center gap-1.5" aria-hidden="true">
-            <span className="h-2 w-2 rounded-full bg-[var(--fg)]/18" />
-            <span className="h-2 w-2 rounded-full bg-[var(--fg)]/18" />
-            <span className="h-2 w-2 rounded-full bg-[var(--fg)]/18" />
+            <span className="h-2 w-2 rounded-full bg-white/20" />
+            <span className="h-2 w-2 rounded-full bg-white/20" />
+            <span className="h-2 w-2 rounded-full bg-white/20" />
           </span>
-          <span className="font-mono uppercase tracking-wider text-[var(--fg-secondary)]">
+          <span className="font-mono uppercase tracking-wider text-[#dedcd1]">
             {lang}
           </span>
-          <span className="text-[10px] text-[var(--fg-subtle)] tabular-nums">
+          <span className="text-[10px] text-[#75736b] tabular-nums">
             {lineCount} 行
           </span>
         </div>
@@ -101,7 +101,7 @@ function CodeBlock({ className, children }: { className?: string; children?: Rea
               whileTap={{ scale: 0.92 }}
               disabled={running}
               onClick={() => void handleRun()}
-              className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--canvas)] px-2 py-0.5 text-[10.5px] font-medium text-[var(--fg)] hover:border-[var(--border-strong)] transition-colors cursor-pointer disabled:opacity-60"
+              className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-2 py-0.5 text-[10.5px] font-medium text-[#f5f4ed] hover:bg-white/10 transition-colors cursor-pointer disabled:opacity-60"
               title="在当前工作区执行此命令"
             >
               {running ? (
@@ -117,7 +117,7 @@ function CodeBlock({ className, children }: { className?: string; children?: Rea
             type="button"
             whileTap={{ scale: 0.92 }}
             onClick={() => void handleCopy()}
-            className="inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[10.5px] font-medium hover:bg-[var(--surface-hover)] hover:text-[var(--fg)] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[10.5px] font-medium hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
           >
             <AnimatePresence mode="wait" initial={false}>
               {copied ? (
@@ -150,7 +150,7 @@ function CodeBlock({ className, children }: { className?: string; children?: Rea
         </div>
       </div>
 
-      <pre className="overflow-x-auto p-3.5 font-mono text-[12px] leading-relaxed text-[var(--fg)]">
+      <pre className="overflow-x-auto p-4 font-mono text-[12.5px] leading-relaxed text-[#f5f4ed]">
         <code className={className}>{codeText}</code>
       </pre>
 
@@ -163,9 +163,9 @@ function CodeBlock({ className, children }: { className?: string; children?: Rea
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={SPRING_SMOOTH}
-            className="overflow-hidden border-t border-[var(--border)] bg-[var(--canvas)]"
+            className="overflow-hidden border-t border-white/[0.07] bg-[#1a1917]"
           >
-            <div className="flex items-center justify-between px-3.5 py-1.5 border-b border-[var(--border)] text-[10.5px]">
+            <div className="flex items-center justify-between px-3.5 py-1.5 border-b border-white/[0.07] text-[10.5px] text-[#a6a39a]">
               <span className="inline-flex items-center gap-1.5 font-mono">
                 <Terminal className="h-3 w-3 text-[var(--fg-muted)]" />
                 <span className={output.ok ? 'text-emerald-500' : 'text-rose-500'}>
@@ -182,7 +182,7 @@ function CodeBlock({ className, children }: { className?: string; children?: Rea
                 <X className="h-3 w-3" />
               </button>
             </div>
-            <pre className="max-h-52 overflow-auto p-3 font-mono text-[11px] leading-relaxed text-[var(--fg-secondary)] whitespace-pre-wrap">
+            <pre className="max-h-52 overflow-auto p-3 font-mono text-[11px] leading-relaxed text-[#dedcd1] whitespace-pre-wrap">
               {output.stdout || output.stderr || '(无输出)'}
             </pre>
           </motion.div>
@@ -194,7 +194,7 @@ function CodeBlock({ className, children }: { className?: string; children?: Rea
 
 export function MarkdownView({ content, className }: { content: string; className?: string }) {
   return (
-    <div className={cn('text-[14px] leading-relaxed text-[var(--fg)] space-y-2.5 break-words', className)}>
+    <div className={cn('text-[15px] leading-relaxed text-[var(--fg)] space-y-3 break-words', className)}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{
@@ -209,7 +209,7 @@ export function MarkdownView({ content, className }: { content: string; classNam
           h3: ({ children }) => (
             <h3 className="mt-2.5 mb-1 text-sm font-semibold text-[var(--fg)]">{children}</h3>
           ),
-          p: ({ children }) => <p className="leading-7 text-[var(--fg)]">{children}</p>,
+          p: ({ children }) => <p className="leading-[1.8] text-[var(--fg)]">{children}</p>,
           ul: ({ children }) => <ul className="list-disc pl-5 space-y-1 text-[var(--fg)]">{children}</ul>,
           ol: ({ children }) => <ol className="list-decimal pl-5 space-y-1 text-[var(--fg)]">{children}</ol>,
           li: ({ children }) => <li className="leading-7">{children}</li>,
@@ -248,7 +248,7 @@ export function MarkdownView({ content, className }: { content: string; classNam
             const isBlock = Boolean(codeClass) || String(children ?? '').includes('\n');
             if (isBlock) return <CodeBlock className={codeClass}>{children}</CodeBlock>;
             return (
-              <code className="rounded bg-[var(--surface-muted)] border border-[var(--border)] px-1.5 py-0.5 font-mono text-[12px] text-[var(--fg)]">
+              <code className="rounded-md bg-[var(--surface-active)] px-1.5 py-0.5 font-mono text-[12.5px] text-[var(--accent-fg)]">
                 {children}
               </code>
             );

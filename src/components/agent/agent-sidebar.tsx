@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
-  PlusCircle,
+  Plus,
   Sparkles,
   Clock,
   Users,
@@ -113,12 +113,12 @@ export function AgentSidebar() {
         <motion.aside
           key="sidebar"
           initial={{ width: 0, opacity: 0 }}
-          animate={{ width: 244, opacity: 1 }}
+          animate={{ width: 260, opacity: 1 }}
           exit={{ width: 0, opacity: 0 }}
           transition={SPRING_SMOOTH}
           className="shrink-0 h-full overflow-hidden select-none"
         >
-          <div className="w-[244px] h-full flex flex-col px-3 pt-1 pb-2.5">
+          <div className="w-[260px] h-full flex flex-col px-3 pt-1 pb-2.5">
             {/* Clickable Brand Row -> Chat Home */}
             <button
               type="button"
@@ -132,23 +132,24 @@ export function AgentSidebar() {
               </span>
             </button>
 
-            {/* Primary New Chat Button with shortcut hint */}
+            {/* Claude 暖橙圆标 × ChatGPT 扁平新会话行 */}
             <motion.button
               type="button"
-              whileHover={{ y: -1 }}
               whileTap={{ scale: 0.98 }}
               transition={SPRING_SNAPPY}
               onClick={() => {
                 createSession('新会话');
                 requestComposerFocus();
               }}
-              className="mb-3 w-full flex items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--canvas)] px-3 py-2 text-[12.5px] font-medium text-[var(--fg)] shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:border-[var(--border-strong)] hover:bg-[var(--surface)] transition-colors cursor-pointer"
+              className="group mb-3 w-full flex items-center justify-between gap-2 rounded-xl px-2 py-1.5 text-[13px] font-medium text-[var(--fg)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
             >
-              <span className="inline-flex items-center gap-2">
-                <PlusCircle className="h-3.5 w-3.5 text-[var(--fg-muted)]" />
+              <span className="inline-flex items-center gap-2.5">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--accent-on)] shadow-sm transition-transform duration-200 group-hover:scale-110 group-hover:rotate-90">
+                  <Plus className="h-3.5 w-3.5" strokeWidth={2.5} />
+                </span>
                 新会话
               </span>
-              <kbd className="font-mono text-[9.5px] text-[var(--fg-subtle)]">Ctrl N</kbd>
+              <kbd className="font-mono text-[9.5px] text-[var(--fg-subtle)] opacity-0 group-hover:opacity-100 transition-opacity">Ctrl N</kbd>
             </motion.button>
 
             {/* Primary Navigation with shared liquid highlight */}

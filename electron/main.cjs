@@ -232,7 +232,7 @@ function createWindow() {
     height: 860,
     minWidth: 920,
     minHeight: 620,
-    backgroundColor: '#09090b',
+    backgroundColor: '#1f1e1d',
     title: 'GoogleHub',
     icon,
     show: false,

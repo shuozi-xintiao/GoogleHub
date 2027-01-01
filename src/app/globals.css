@@ -3,56 +3,57 @@
 @theme inline {
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-serif: "Tiempos Headline", ui-serif, "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", Georgia, "Times New Roman", "SimSun", serif;
 }
 
-/* ===== 默认浅色主题（黑白极简脉冲美学 + 柔和画布层次） ===== */
+/* ===== 浅色主题：Claude 象牙暖纸 × ChatGPT 洁净留白 ===== */
 :root,
 html.light {
-  --shell: #f5f5f7;
-  --canvas: #ffffff;
+  --shell: #f0eee6;
+  --canvas: #faf9f5;
   --surface: #ffffff;
-  --surface-muted: #f3f3f6;
-  --surface-hover: rgba(17, 17, 19, 0.045);
-  --surface-active: rgba(17, 17, 19, 0.08);
-  --border: rgba(17, 17, 19, 0.08);
-  --border-strong: rgba(17, 17, 19, 0.16);
-  --fg: #0d0d0f;
-  --fg-secondary: #34343a;
-  --fg-muted: #6e6e77;
-  --fg-subtle: #9a9aa4;
-  --accent: #0d0d0f;
+  --surface-muted: #f2f0e8;
+  --surface-hover: rgba(31, 30, 29, 0.05);
+  --surface-active: rgba(31, 30, 29, 0.085);
+  --border: rgba(31, 30, 29, 0.1);
+  --border-strong: rgba(31, 30, 29, 0.18);
+  --fg: #1f1e1d;
+  --fg-secondary: #3d3929;
+  --fg-muted: #73726c;
+  --fg-subtle: #a3a198;
+  --accent: #c96442;
   --accent-on: #ffffff;
-  --accent-soft: rgba(13, 13, 15, 0.07);
-  --accent-fg: #0d0d0f;
-  --composer-shadow: 0 12px 40px -14px rgba(13, 13, 15, 0.14), 0 2px 6px -1px rgba(13, 13, 15, 0.05);
-  --menu-shadow: 0 14px 40px -10px rgba(13, 13, 15, 0.18), 0 2px 8px -2px rgba(13, 13, 15, 0.06);
-  --scrollbar-thumb: rgba(17, 17, 19, 0.18);
-  --scrollbar-thumb-hover: rgba(17, 17, 19, 0.34);
+  --accent-soft: rgba(201, 100, 66, 0.1);
+  --accent-fg: #b5573a;
+  --composer-shadow: 0 6px 28px -8px rgba(61, 57, 41, 0.14), 0 1px 3px rgba(61, 57, 41, 0.06);
+  --menu-shadow: 0 16px 40px -12px rgba(61, 57, 41, 0.22), 0 2px 8px -2px rgba(61, 57, 41, 0.08);
+  --scrollbar-thumb: rgba(61, 57, 41, 0.18);
+  --scrollbar-thumb-hover: rgba(61, 57, 41, 0.34);
   color-scheme: light;
 }
 
-/* ===== 深色黑曜石主题（与黑白脉冲图标浑然一体） ===== */
+/* ===== 深色主题：Claude 暖炭黑 × ChatGPT 沉浸深色 ===== */
 html.dark {
-  --shell: #0a0a0c;
-  --canvas: #050506;
-  --surface: #111114;
-  --surface-muted: #18181c;
-  --surface-hover: rgba(255, 255, 255, 0.06);
-  --surface-active: rgba(255, 255, 255, 0.11);
-  --border: rgba(255, 255, 255, 0.085);
-  --border-strong: rgba(255, 255, 255, 0.17);
-  --fg: #f5f5f7;
-  --fg-secondary: #d4d4d8;
-  --fg-muted: #9a9aa4;
-  --fg-subtle: #6a6a73;
-  --accent: #f5f5f7;
-  --accent-on: #09090b;
-  --accent-soft: rgba(255, 255, 255, 0.1);
-  --accent-fg: #ffffff;
-  --composer-shadow: 0 14px 44px -16px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.05);
-  --menu-shadow: 0 18px 46px -10px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.08);
-  --scrollbar-thumb: rgba(255, 255, 255, 0.2);
-  --scrollbar-thumb-hover: rgba(255, 255, 255, 0.36);
+  --shell: #1f1e1d;
+  --canvas: #262624;
+  --surface: #30302e;
+  --surface-muted: #2c2b29;
+  --surface-hover: rgba(250, 249, 245, 0.06);
+  --surface-active: rgba(250, 249, 245, 0.1);
+  --border: rgba(250, 249, 245, 0.09);
+  --border-strong: rgba(250, 249, 245, 0.17);
+  --fg: #faf9f5;
+  --fg-secondary: #dedcd1;
+  --fg-muted: #a6a39a;
+  --fg-subtle: #75736b;
+  --accent: #d97757;
+  --accent-on: #ffffff;
+  --accent-soft: rgba(217, 119, 87, 0.15);
+  --accent-fg: #e6916f;
+  --composer-shadow: 0 10px 36px -12px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(250, 249, 245, 0.04);
+  --menu-shadow: 0 18px 46px -12px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(250, 249, 245, 0.07);
+  --scrollbar-thumb: rgba(250, 249, 245, 0.18);
+  --scrollbar-thumb-hover: rgba(250, 249, 245, 0.32);
   color-scheme: dark;
 }
 
@@ -126,14 +127,14 @@ html.dark .hub-pulse-frame {
 
 /* ===== 建筑感极简点阵背景 ===== */
 .hub-dot-grid {
-  background-image: radial-gradient(rgba(13, 13, 15, 0.11) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(61, 57, 41, 0.1) 1px, transparent 1px);
   background-size: 24px 24px;
   mask-image: radial-gradient(ellipse 68% 64% at 50% 48%, rgba(0, 0, 0, 0.7) 0%, transparent 100%);
   -webkit-mask-image: radial-gradient(ellipse 68% 64% at 50% 48%, rgba(0, 0, 0, 0.7) 0%, transparent 100%);
 }
 
 html.dark .hub-dot-grid {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.11) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(250, 249, 245, 0.08) 1px, transparent 1px);
 }
 
 /* ===== Composer 单色流光边框（聚焦 / 生成时平滑激活） ===== */
@@ -151,7 +152,7 @@ html.dark .hub-dot-grid {
 
 .hub-composer-beam {
   position: relative;
-  border-radius: 25px;
+  border-radius: 27px;
   padding: 1px;
   background: var(--border);
   transition: background-color 220ms ease, box-shadow 260ms ease;
@@ -167,8 +168,8 @@ html.dark .hub-dot-grid {
     from var(--beam-angle),
     transparent 0deg,
     transparent 230deg,
-    rgba(13, 13, 15, 0.36) 295deg,
-    rgba(13, 13, 15, 0.78) 330deg,
+    rgba(201, 100, 66, 0.35) 295deg,
+    rgba(201, 100, 66, 0.85) 330deg,
     transparent 360deg
   );
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
@@ -185,19 +186,19 @@ html.dark .hub-composer-beam::before {
     from var(--beam-angle),
     transparent 0deg,
     transparent 220deg,
-    rgba(255, 255, 255, 0.25) 290deg,
-    rgba(255, 255, 255, 0.85) 332deg,
+    rgba(217, 119, 87, 0.3) 290deg,
+    rgba(230, 145, 111, 0.9) 332deg,
     transparent 360deg
   );
 }
 
 .hub-composer-beam.is-active {
   background: var(--border-strong);
-  box-shadow: 0 0 0 1px rgba(13, 13, 15, 0.08), 0 18px 44px -18px rgba(13, 13, 15, 0.22);
+  box-shadow: 0 0 0 3px rgba(201, 100, 66, 0.08), 0 14px 40px -16px rgba(61, 57, 41, 0.22);
 }
 
 html.dark .hub-composer-beam.is-active {
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 22px 58px -18px rgba(255, 255, 255, 0.14);
+  box-shadow: 0 0 0 3px rgba(217, 119, 87, 0.1), 0 18px 48px -18px rgba(0, 0, 0, 0.6);
 }
 
 .hub-composer-beam.is-active::before {

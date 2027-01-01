@@ -404,7 +404,7 @@ export function AgentComposer({
         )}
         style={{ boxShadow: 'var(--composer-shadow)' }}
       >
-        <div className="relative rounded-[24px] bg-[var(--surface)]">
+        <div className="relative rounded-[26px] bg-[var(--surface)]">
           <textarea
             ref={textareaRef}
             value={value}
@@ -428,7 +428,7 @@ export function AgentComposer({
                     ? '直接交给本机 Gemini CLI 执行任务…'
                     : '描述你想要构建或完成的内容，/ 调用指令，@ 提及权益'
             }
-            className="w-full resize-none bg-transparent px-4 pt-3.5 pb-1.5 text-[14px] text-[var(--fg)] placeholder:text-[var(--fg-subtle)] focus:outline-none leading-relaxed"
+            className="w-full resize-none bg-transparent px-5 pt-4 pb-2 text-[15px] text-[var(--fg)] placeholder:text-[var(--fg-subtle)] focus:outline-none leading-relaxed"
             rows={centered ? 2 : 1}
           />
 
