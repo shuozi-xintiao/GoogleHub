@@ -2,10 +2,9 @@
 
 import * as React from 'react';
 import { cn } from '@/lib/utils';
+import { PulseMark } from '@/components/ui/pulse';
 
-const PULSE_PATH = 'M 15 50 L 32 50 L 41 21 L 58 81 L 68 50 L 85 50';
-
-/** GoogleHub 极简黑白脉搏波形标志 */
+/** GoogleHub 黑白脉搏品牌标志（黑色圆角底 + 白色心跳） */
 export function HubLogo({
   size = 28,
   framed = true,
@@ -19,25 +18,13 @@ export function HubLogo({
   interactive?: boolean;
   className?: string;
 }) {
+  const variant = animated ? 'beat' : interactive ? 'retrace' : 'static';
+
   if (!framed) {
     return (
-      <svg
-        width={size}
-        height={size}
-        viewBox="0 0 100 100"
-        fill="none"
-        className={cn('shrink-0', className)}
-        aria-label="GoogleHub"
-      >
-        <path
-          d={PULSE_PATH}
-          stroke="currentColor"
-          strokeWidth={11}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className={animated ? 'hub-pulse-path' : undefined}
-        />
-      </svg>
+      <span className={cn('inline-flex shrink-0', interactive && 'group', className)}>
+        <PulseMark size={size} variant={variant} strokeWidth={11} title="GoogleHub" />
+      </span>
     );
   }
 
@@ -45,66 +32,25 @@ export function HubLogo({
     <span
       style={{ width: size, height: size }}
       className={cn(
-        'inline-flex shrink-0 items-center justify-center rounded-[24%] bg-[#0d0d0f] text-white border border-black/10 dark:border-white/15 shadow-sm transition-all duration-300',
-        interactive &&
-          'hover:scale-105 hover:shadow-[0_0_0_4px_rgba(13,13,15,0.08)] dark:hover:shadow-[0_0_0_4px_rgba(255,255,255,0.12)] active:scale-95',
-        animated && 'hub-pulse-frame',
+        'inline-flex shrink-0 items-center justify-center rounded-[26%] bg-[#0d0d0f] text-white border border-black/10 dark:border-white/15 shadow-sm transition-transform duration-300',
+        interactive && 'group hover:scale-105 active:scale-95',
         className
       )}
     >
-      <svg
-        width={Math.round(size * 0.78)}
-        height={Math.round(size * 0.78)}
-        viewBox="0 0 100 100"
-        fill="none"
-        aria-hidden="true"
-      >
-        <path
-          d={PULSE_PATH}
-          stroke="currentColor"
-          strokeWidth={10.5}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className={animated ? 'hub-pulse-path' : undefined}
-        />
-      </svg>
+      <PulseMark size={Math.round(size * 0.78)} variant={variant} strokeWidth={10.5} interval={5} />
     </span>
   );
 }
 
-/** 呼吸感脉搏加载指示器 */
-export function PulseLoader({
-  size = 18,
-  className,
-}: {
-  size?: number;
-  className?: string;
-}) {
+/** 呼吸感脉搏加载指示器：高光沿图标路径循环流动 */
+export function PulseLoader({ size = 18, className }: { size?: number; className?: string }) {
   return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 100 100"
-      fill="none"
-      className={cn('shrink-0 text-[var(--fg)]', className)}
-      aria-label="处理中"
-    >
-      <path
-        d={PULSE_PATH}
-        stroke="currentColor"
-        strokeWidth={10}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        opacity={0.18}
-      />
-      <path
-        d={PULSE_PATH}
-        stroke="currentColor"
-        strokeWidth={10.5}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="hub-pulse-stream"
-      />
-    </svg>
+    <PulseMark
+      size={size}
+      variant="loading"
+      strokeWidth={10}
+      className={cn('text-[var(--fg)]', className)}
+      title="处理中"
+    />
   );
 }

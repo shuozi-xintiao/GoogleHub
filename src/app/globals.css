@@ -302,7 +302,23 @@ html.dark .hub-shimmer-bar::after {
   animation: hub-dot-ping 2.1s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
-/* ===== v1.2.0 高对比度英雄标题渐变 ===== */
+/* ===== 图标脉搏悬停重描（纯 CSS） ===== */
+@keyframes hub-pulse-retrace {
+  0% {
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+  }
+  100% {
+    stroke-dasharray: 100;
+    stroke-dashoffset: 0;
+  }
+}
+
+.group:hover .hub-pulse-retrace {
+  animation: hub-pulse-retrace 0.7s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+/* ===== 高对比度英雄标题渐变 ===== */
 .hub-hero-gradient {
   background: linear-gradient(180deg, #09090b 0%, #52525b 100%);
   -webkit-background-clip: text;

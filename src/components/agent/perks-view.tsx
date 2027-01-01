@@ -12,6 +12,7 @@ import { useNow } from '@/lib/use-now';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { SpotlightCard } from '@/components/ui/spotlight-card';
+import { PulseLine } from '@/components/ui/pulse';
 
 export function PerksView({ onTryPrompt }: { onTryPrompt: (prompt: string) => void }) {
   const perkUsage = useAgentStore((s) => s.perkUsage);
@@ -74,7 +75,10 @@ export function PerksView({ onTryPrompt }: { onTryPrompt: (prompt: string) => vo
               <ArrowLeft className="h-3.5 w-3.5" />
               返回对话
             </button>
-            <h1 className="text-xl font-semibold tracking-tight text-[var(--fg)]">权益与插件</h1>
+            <div className="flex items-center gap-3">
+              <h1 className="font-serif text-[26px] font-normal tracking-tight text-[var(--fg)]">权益与插件</h1>
+              <PulseLine className="w-28 h-5" />
+            </div>
             <p className="text-xs text-[var(--fg-muted)]">
               直连本机 Antigravity / Gemini CLI / GitHub CLI，实时读取真实账号配额。
             </p>

@@ -25,6 +25,7 @@ import { pickLocalFolder } from '@/lib/desktop-bridge';
 import { resolveIcon } from '@/lib/icons';
 import { SPRING_SNAPPY } from '@/lib/motion';
 import { cn } from '@/lib/utils';
+import { PulseMark } from '@/components/ui/pulse';
 
 interface PaletteItem {
   id: string;
@@ -320,7 +321,8 @@ export function CommandPalette({
             {/* Results */}
             <div className="max-h-[380px] overflow-y-auto p-1.5 space-y-0.5">
               {filtered.length === 0 ? (
-                <div className="py-10 text-center text-xs text-[var(--fg-subtle)]">
+                <div className="py-10 flex flex-col items-center gap-3 text-center text-xs text-[var(--fg-subtle)]">
+                  <PulseMark key={query} size={30} variant="draw" strokeWidth={9} className="text-[var(--fg-muted)]" />
                   没有匹配「{query}」的指令或会话
                 </div>
               ) : (
@@ -371,7 +373,10 @@ export function CommandPalette({
                 <span>↑↓ 选择</span>
                 <span>↵ 执行</span>
               </div>
-              <span className="font-mono">GoogleHub Command</span>
+              <span className="inline-flex items-center gap-1.5 font-mono">
+                <PulseMark size={12} variant="beat" strokeWidth={12} interval={2} className="text-[var(--accent)]" />
+                GoogleHub Command
+              </span>
             </div>
           </motion.div>
         </div>

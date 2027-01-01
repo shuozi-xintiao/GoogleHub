@@ -18,11 +18,13 @@ import {
   X,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import type { ConversationSession } from '@/types';
 import { GOOGLE_PERKS } from '@/data/google-perks';
 import { useAgentStore } from '@/store/use-agent-store';
 import { pickLocalFolder } from '@/lib/desktop-bridge';
 import { useNow } from '@/lib/use-now';
 import { HubLogo } from '@/components/ui/hub-logo';
+import { PulseMark } from '@/components/ui/pulse';
 import { SPRING_SMOOTH, SPRING_SNAPPY } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
@@ -40,6 +42,49 @@ function getFolderName(dirPath: string): string {
   const trimmed = dirPath.replace(/[\\/]+$/, '');
   const parts = trimmed.split(/[\\/]/);
   return parts[parts.length - 1] || dirPath;
+}
+
+interface SessionGroup {
+  label: string;
+  items: ConversationSession[];
+}
+
+/** ChatGPT 式会话分组：置顶 / 今天 / 最近 7 天 / 更早 */
+function groupSessions(sessions: ConversationSession[], nowMs: number | null): SessionGroup[] {
+  const sorted = [...sessions].sort(
+    (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+  );
+  const pinned = sorted.filter((s) => s.pinned);
+  const rest = sorted.filter((s) => !s.pinned);
+
+  if (nowMs === null) {
+    return [
+      { label: '置顶', items: pinned },
+      { label: '最近', items: rest },
+    ].filter((g) => g.items.length > 0);
+  }
+
+  const startOfToday = new Date(nowMs);
+  startOfToday.setHours(0, 0, 0, 0);
+  const todayMs = startOfToday.getTime();
+  const weekMs = todayMs - 6 * 86_400_000;
+
+  const today: ConversationSession[] = [];
+  const week: ConversationSession[] = [];
+  const earlier: ConversationSession[] = [];
+  for (const s of rest) {
+    const t = new Date(s.updatedAt).getTime();
+    if (t >= todayMs) today.push(s);
+    else if (t >= weekMs) week.push(s);
+    else earlier.push(s);
+  }
+
+  return [
+    { label: '置顶', items: pinned },
+    { label: '今天', items: today },
+    { label: '最近 7 天', items: week },
+    { label: '更早', items: earlier },
+  ].filter((g) => g.items.length > 0);
 }
 
 export function AgentSidebar() {
@@ -67,11 +112,7 @@ export function AgentSidebar() {
 
   const nowMs = useNow(60_000);
   const activatedCount = GOOGLE_PERKS.filter((p) => (perkUsage[p.id]?.count ?? 0) > 0).length;
-
-  const sortedSessions = [...sessions].sort((a, b) => {
-    if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
-    return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
-  });
+  const sessionGroups = React.useMemo(() => groupSessions(sessions, nowMs), [sessions, nowMs]);
 
   const handleAddWorkspace = async () => {
     const picked = await pickLocalFolder();
@@ -91,12 +132,7 @@ export function AgentSidebar() {
   };
 
   const navItems = [
-    {
-      id: 'group' as const,
-      label: 'Agent 群聊',
-      icon: Users,
-      meta: `${groupActiveAgents.length}人`,
-    },
+    { id: 'group' as const, label: 'Agent 群聊', icon: Users, meta: `${groupActiveAgents.length}人` },
     {
       id: 'perks' as const,
       label: '权益与插件',
@@ -119,15 +155,15 @@ export function AgentSidebar() {
           className="shrink-0 h-full overflow-hidden select-none"
         >
           <div className="w-[260px] h-full flex flex-col px-3 pt-1 pb-2.5">
-            {/* Clickable Brand Row -> Chat Home */}
+            {/* Brand: 图标每隔几秒自动跳一次心跳，悬停时重描 */}
             <button
               type="button"
               onClick={() => setActiveNav('chat')}
               className="flex items-center gap-2.5 px-2 pb-3 text-left cursor-pointer group"
               title="返回对话首页"
             >
-              <HubLogo size={28} framed interactive />
-              <span className="truncate text-[14px] font-semibold tracking-tight text-[var(--fg)] group-hover:opacity-80 transition-opacity">
+              <HubLogo size={28} framed animated />
+              <span className="truncate font-serif text-[17px] tracking-tight text-[var(--fg)] group-hover:opacity-80 transition-opacity">
                 GoogleHub
               </span>
             </button>
@@ -149,10 +185,12 @@ export function AgentSidebar() {
                 </span>
                 新会话
               </span>
-              <kbd className="font-mono text-[9.5px] text-[var(--fg-subtle)] opacity-0 group-hover:opacity-100 transition-opacity">Ctrl N</kbd>
+              <kbd className="font-mono text-[9.5px] text-[var(--fg-subtle)] opacity-0 group-hover:opacity-100 transition-opacity">
+                Ctrl N
+              </kbd>
             </motion.button>
 
-            {/* Primary Navigation with shared liquid highlight */}
+            {/* 主导航：选中项图标变为正在画出的品牌脉搏 */}
             <nav className="space-y-0.5 mb-4">
               {navItems.map((item) => {
                 const Icon = item.icon;
@@ -177,7 +215,13 @@ export function AgentSidebar() {
                       />
                     ) : null}
                     <span className="relative z-10 flex items-center gap-2.5">
-                      <Icon className="h-4 w-4 text-[var(--fg-muted)]" />
+                      <span className="flex h-4 w-4 items-center justify-center">
+                        {active ? (
+                          <PulseMark size={17} variant="draw" strokeWidth={12} className="text-[var(--accent)]" />
+                        ) : (
+                          <Icon className="h-4 w-4 text-[var(--fg-muted)]" />
+                        )}
+                      </span>
                       {item.label}
                     </span>
                     {item.meta ? (
@@ -190,7 +234,7 @@ export function AgentSidebar() {
               })}
             </nav>
 
-            {/* Scrollable Middle: Workspaces + Recent Sessions */}
+            {/* Scrollable Middle */}
             <div className="flex-1 overflow-y-auto pr-0.5 space-y-5">
               {/* Workspaces */}
               <section className="space-y-1">
@@ -258,79 +302,94 @@ export function AgentSidebar() {
                 )}
               </section>
 
-              {/* Recent Sessions (search unified in global Ctrl+K) */}
-              <section className="space-y-1">
-                <div className="px-2.5 pb-0.5">
-                  <span className="text-[11px] font-medium text-[var(--fg-subtle)]">最近会话</span>
-                </div>
-
-                {sortedSessions.length === 0 ? (
-                  <div className="px-2.5 py-2.5 text-[11px] text-[var(--fg-subtle)]">
+              {/* Recent Sessions grouped by date (search unified in Ctrl+K) */}
+              {sessionGroups.length === 0 ? (
+                <section className="space-y-1">
+                  <div className="px-2.5 pb-0.5">
+                    <span className="text-[11px] font-medium text-[var(--fg-subtle)]">最近会话</span>
+                  </div>
+                  <div className="flex items-center gap-2 px-2.5 py-2 text-[11px] text-[var(--fg-subtle)]">
+                    <PulseMark size={14} variant="static" strokeWidth={11} className="opacity-60" />
                     暂无历史会话
                   </div>
-                ) : (
-                  sortedSessions.map((s) => {
-                    const active = activeNav === 'chat' && s.id === activeSessionId;
-                    return (
-                      <div
-                        key={s.id}
-                        onClick={() => selectSession(s.id)}
-                        className={cn(
-                          'relative group flex items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-[12.5px] transition-colors cursor-pointer',
-                          active
-                            ? 'text-[var(--fg)] font-medium'
-                            : 'text-[var(--fg-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--fg)]'
-                        )}
-                      >
-                        {active ? (
-                          <motion.span
-                            layoutId="sidebar-session-active"
-                            transition={SPRING_SNAPPY}
-                            className="absolute inset-0 rounded-xl bg-[var(--surface-active)]"
-                          />
-                        ) : null}
-                        <span className="relative z-10 flex items-center gap-1.5 min-w-0">
-                          {s.pinned ? (
-                            <Pin className="h-3 w-3 shrink-0 text-[var(--accent)]" />
+                </section>
+              ) : (
+                sessionGroups.map((group) => (
+                  <section key={group.label} className="space-y-0.5">
+                    <div className="px-2.5 pb-1">
+                      <span className="text-[11px] font-medium text-[var(--fg-subtle)]">{group.label}</span>
+                    </div>
+                    {group.items.map((s) => {
+                      const active = activeNav === 'chat' && s.id === activeSessionId;
+                      return (
+                        <div
+                          key={s.id}
+                          onClick={() => selectSession(s.id)}
+                          className={cn(
+                            'relative group flex items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-[12.5px] transition-colors cursor-pointer',
+                            active
+                              ? 'text-[var(--fg)] font-medium'
+                              : 'text-[var(--fg-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--fg)]'
+                          )}
+                        >
+                          {active ? (
+                            <motion.span
+                              layoutId="sidebar-session-active"
+                              transition={SPRING_SNAPPY}
+                              className="absolute inset-0 rounded-xl bg-[var(--surface-active)]"
+                            />
                           ) : null}
-                          <span className="truncate">{s.title}</span>
-                        </span>
-
-                        <span className="relative z-10 flex items-center gap-1 shrink-0">
-                          <span className="text-[10.5px] text-[var(--fg-subtle)] tabular-nums group-hover:hidden">
-                            {nowMs !== null ? formatShortTime(s.updatedAt, nowMs) : ''}
+                          <span className="relative z-10 flex items-center gap-1.5 min-w-0">
+                            {active ? (
+                              <PulseMark
+                                key={`active-${s.id}`}
+                                size={13}
+                                variant="draw"
+                                strokeWidth={13}
+                                className="text-[var(--accent)]"
+                              />
+                            ) : s.pinned ? (
+                              <Pin className="h-3 w-3 shrink-0 text-[var(--accent)]" />
+                            ) : null}
+                            <span className="truncate">{s.title}</span>
                           </span>
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              togglePinSession(s.id);
-                            }}
-                            className="hidden group-hover:inline-flex rounded p-0.5 text-[var(--fg-subtle)] hover:text-[var(--accent)] cursor-pointer"
-                            title={s.pinned ? '取消置顶' : '置顶'}
-                          >
-                            <Pin className="h-3 w-3" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              deleteSession(s.id);
-                            }}
-                            className="hidden group-hover:inline-flex rounded p-0.5 text-[var(--fg-subtle)] hover:text-rose-500 cursor-pointer"
-                            title="删除"
-                          >
-                            <Trash2 className="h-3 w-3" />
-                          </button>
-                        </span>
-                      </div>
-                    );
-                  })
-                )}
-              </section>
+
+                          <span className="relative z-10 flex items-center gap-1 shrink-0">
+                            <span className="text-[10.5px] text-[var(--fg-subtle)] tabular-nums group-hover:hidden">
+                              {nowMs !== null ? formatShortTime(s.updatedAt, nowMs) : ''}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                togglePinSession(s.id);
+                              }}
+                              className="hidden group-hover:inline-flex rounded p-0.5 text-[var(--fg-subtle)] hover:text-[var(--accent)] cursor-pointer"
+                              title={s.pinned ? '取消置顶' : '置顶'}
+                            >
+                              <Pin className="h-3 w-3" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                deleteSession(s.id);
+                              }}
+                              className="hidden group-hover:inline-flex rounded p-0.5 text-[var(--fg-subtle)] hover:text-rose-500 cursor-pointer"
+                              title="删除"
+                            >
+                              <Trash2 className="h-3 w-3" />
+                            </button>
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </section>
+                ))
+              )}
             </div>
 
-            {/* Clean Footer: Settings + Theme toggle only (engine telemetry lives in topbar) */}
+            {/* Footer: Settings + Theme */}
             <div className="pt-2.5 mt-2 border-t border-[var(--border)] flex items-center justify-between gap-2 px-1">
               <button
                 type="button"
@@ -346,7 +405,7 @@ export function AgentSidebar() {
                 whileTap={{ scale: 0.9 }}
                 onClick={toggleTheme}
                 className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[11.5px] text-[var(--fg-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--fg)] transition-colors cursor-pointer overflow-hidden"
-                title={theme === 'light' ? '切换到深色黑曜石模式' : '切换到浅色极简模式'}
+                title={theme === 'light' ? '切换到深色模式' : '切换到浅色模式'}
               >
                 <AnimatePresence mode="wait" initial={false}>
                   {theme === 'light' ? (

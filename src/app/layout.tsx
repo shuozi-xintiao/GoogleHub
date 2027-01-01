@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Toaster } from 'sonner';
 import './globals.css';
 import { AppShell } from '@/components/layout/app-shell';
+import { PulseMark } from '@/components/ui/pulse';
 
 export const metadata: Metadata = {
   title: 'GoogleHub',
@@ -17,7 +18,14 @@ export default function RootLayout({
     <html lang="zh-CN" className="light" suppressHydrationWarning>
       <body className="overflow-hidden antialiased">
         <AppShell>{children}</AppShell>
-        <Toaster position="bottom-right" richColors />
+        <Toaster
+          position="bottom-right"
+          richColors
+          icons={{
+            success: <PulseMark size={16} variant="draw" strokeWidth={12} />,
+            loading: <PulseMark size={16} variant="loading" strokeWidth={12} />,
+          }}
+        />
       </body>
     </html>
   );

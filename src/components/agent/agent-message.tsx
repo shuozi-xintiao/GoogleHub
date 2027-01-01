@@ -24,6 +24,7 @@ import { downloadTextFile } from '@/lib/storage-io';
 import { openExternalUrl } from '@/lib/desktop-bridge';
 import { MarkdownView } from '@/components/ui/markdown-view';
 import { PulseLoader } from '@/components/ui/hub-logo';
+import { PulseMark } from '@/components/ui/pulse';
 
 interface AgentMessageProps {
   message: ChatMessage;
@@ -93,10 +94,7 @@ function StepsTrace({ steps }: { steps: AgentToolStep[] }) {
                   )}
                 >
                   {isRun ? (
-                    <span className="relative inline-flex h-1.5 w-1.5">
-                      <span className="hub-dot-ping absolute inline-flex h-full w-full rounded-full bg-[var(--fg)]" />
-                      <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[var(--fg)]" />
-                    </span>
+                    <PulseMark size={12} variant="loading" strokeWidth={13} className="text-[var(--accent)]" />
                   ) : isDone ? (
                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                   ) : (
@@ -363,7 +361,7 @@ export function AgentMessage({ message, onOpenCompanion }: AgentMessageProps) {
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={SPRING_SMOOTH}
-      className="w-full space-y-2.5"
+      className="group w-full space-y-2.5"
     >
       {message.steps && message.steps.length > 0 ? <StepsTrace steps={message.steps} /> : null}
       {message.artifacts && message.artifacts.length > 0 ? (
@@ -381,6 +379,37 @@ export function AgentMessage({ message, onOpenCompanion }: AgentMessageProps) {
           思考与调度中…
         </div>
       )}
+      {message.content ? <MessageActions content={message.content} model={message.model} /> : null}
     </motion.div>
+  );
+}
+
+function MessageActions({ content, model }: { content: string; model?: string }) {
+  const [copied, setCopied] = React.useState(false);
+  return (
+    <div className="flex items-center gap-2 pt-0.5 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+      <button
+        type="button"
+        onClick={() => {
+          void copyToClipboard(content).then((ok) => {
+            if (!ok) return;
+            setCopied(true);
+            window.setTimeout(() => setCopied(false), 1500);
+          });
+        }}
+        className="group/copy inline-flex items-center gap-1 rounded-lg px-1.5 py-1 text-[11px] text-[var(--fg-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--fg)] transition-colors cursor-pointer"
+        title="复制回复"
+      >
+        {copied ? (
+          <PulseMark size={13} variant="draw" strokeWidth={13} className="text-emerald-500" />
+        ) : (
+          <Copy className="h-3.5 w-3.5" />
+        )}
+        <span>{copied ? '已复制' : '复制'}</span>
+      </button>
+      {model ? (
+        <span className="font-mono text-[10px] text-[var(--fg-subtle)] truncate">{model}</span>
+      ) : null}
+    </div>
   );
 }

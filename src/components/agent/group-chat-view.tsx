@@ -25,6 +25,7 @@ import {
 import { MarkdownView } from '@/components/ui/markdown-view';
 import { PulseLoader } from '@/components/ui/hub-logo';
 import { SpotlightCard } from '@/components/ui/spotlight-card';
+import { PulseLine } from '@/components/ui/pulse';
 import { SPRING_SMOOTH, SPRING_SNAPPY } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
@@ -326,7 +327,10 @@ export function GroupChatView({ apiModel }: { apiModel: string }) {
       <div className="shrink-0 border-b border-[var(--border)] px-5 sm:px-8 py-4 space-y-3 bg-[var(--canvas)]">
         <div className="max-w-4xl mx-auto flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h1 className="text-lg font-semibold tracking-tight text-[var(--fg)]">Agent 群聊</h1>
+            <div className="flex items-center gap-3">
+              <h1 className="font-serif text-[24px] font-normal tracking-tight text-[var(--fg)]">Agent 群聊</h1>
+              <PulseLine className="w-24 h-5" active={running} />
+            </div>
             <p className="text-xs text-[var(--fg-muted)] mt-0.5">
               4 位专项角色轮流圆桌讨论；在消息里输入 <span className="font-mono">@架构师</span> 等可定向点名。
             </p>

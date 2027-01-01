@@ -7,6 +7,7 @@ import { useAgentStore } from '@/store/use-agent-store';
 import { isElectronDesktop, openExternalUrl } from '@/lib/desktop-bridge';
 import { SPRING_SMOOTH, SPRING_SNAPPY } from '@/lib/motion';
 import { cn } from '@/lib/utils';
+import { PulseProgress } from '@/components/ui/pulse';
 
 const QUICK_TABS = [
   { label: 'YouTube', url: 'https://www.youtube.com' },
@@ -24,6 +25,24 @@ export function CompanionPanel() {
   const closeCompanion = useAgentStore((s) => s.closeCompanion);
   const [desktop, setDesktop] = React.useState(false);
   const [reloadKey, setReloadKey] = React.useState(0);
+  const [webLoading, setWebLoading] = React.useState(false);
+  const webviewCleanupRef = React.useRef<(() => void) | null>(null);
+
+  const attachWebview = React.useCallback((el: HTMLElement | null) => {
+    webviewCleanupRef.current?.();
+    webviewCleanupRef.current = null;
+    if (!el) return;
+    const start = () => setWebLoading(true);
+    const stop = () => setWebLoading(false);
+    el.addEventListener('did-start-loading', start);
+    el.addEventListener('did-stop-loading', stop);
+    el.addEventListener('did-fail-load', stop);
+    webviewCleanupRef.current = () => {
+      el.removeEventListener('did-start-loading', start);
+      el.removeEventListener('did-stop-loading', stop);
+      el.removeEventListener('did-fail-load', stop);
+    };
+  }, []);
 
   React.useEffect(() => {
     setDesktop(isElectronDesktop());
@@ -107,8 +126,10 @@ export function CompanionPanel() {
             </div>
 
             <div className="flex-1 min-h-0 relative bg-[var(--canvas)]">
+              <PulseProgress active={desktop && webLoading} />
               {desktop ? (
                 <webview
+                  ref={attachWebview}
                   key={`${companionUrl}-${reloadKey}`}
                   src={companionUrl}
                   partition="persist:google-hub"

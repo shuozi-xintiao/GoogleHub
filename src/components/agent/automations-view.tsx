@@ -14,6 +14,7 @@ import { Select } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { Dialog } from '@/components/ui/dialog';
 import { SpotlightCard } from '@/components/ui/spotlight-card';
+import { PulseLine } from '@/components/ui/pulse';
 
 const SCHEDULE_LABELS: Record<AutomatedTask['schedule'], string> = {
   manual: '手动触发',
@@ -67,7 +68,10 @@ export function AutomationsView({ onRunTask }: { onRunTask: (task: AutomatedTask
               <ArrowLeft className="h-3.5 w-3.5" />
               返回对话
             </button>
-            <h1 className="text-xl font-semibold tracking-tight text-[var(--fg)]">自动化任务</h1>
+            <div className="flex items-center gap-3">
+              <h1 className="font-serif text-[26px] font-normal tracking-tight text-[var(--fg)]">自动化任务</h1>
+              <PulseLine className="w-28 h-5" />
+            </div>
             <p className="text-xs text-[var(--fg-muted)]">
               将高频巡检、学习整理与内容策划沉淀为一键即可唤醒 Agent 执行的任务模板。
             </p>

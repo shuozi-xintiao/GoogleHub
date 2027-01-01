@@ -14,6 +14,7 @@ import {
 import { isElectronDesktop } from '@/lib/desktop-bridge';
 import { useAgentStore } from '@/store/use-agent-store';
 import { HubLogo } from '@/components/ui/hub-logo';
+import { PulseMark, PulseSplash } from '@/components/ui/pulse';
 import { SPRING_SNAPPY } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
@@ -165,17 +166,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--canvas)]/70 hover:bg-[var(--canvas)] hover:border-[var(--border-strong)] px-2.5 py-1 text-[11px] font-medium text-[var(--fg-secondary)] hover:text-[var(--fg)] transition-colors cursor-pointer tabular-nums"
               title="查看本机引擎状态与实时账户配额"
             >
-              <span className="relative inline-flex h-1.5 w-1.5">
-                {engineReady ? (
-                  <span className="hub-dot-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500" />
-                ) : null}
-                <span
-                  className={cn(
-                    'relative inline-flex h-1.5 w-1.5 rounded-full',
-                    engineReady ? 'bg-emerald-500' : 'bg-zinc-400'
-                  )}
-                />
-              </span>
+              <PulseMark
+                size={13}
+                variant={engineReady ? 'beat' : 'static'}
+                strokeWidth={12}
+                interval={2.4}
+                className={engineReady ? 'text-emerald-500' : 'text-zinc-400'}
+              />
               <span>{telemetryLabel}</span>
             </motion.button>
 
@@ -231,6 +228,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         <div className="flex-1 min-h-0 flex">{children}</div>
       </div>
+      <PulseSplash />
     </MotionConfig>
   );
 }

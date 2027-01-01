@@ -1,8 +1,8 @@
 'use client';
 
 import * as React from 'react';
-import { ArrowUpRight } from 'lucide-react';
 import { SpotlightCard } from '@/components/ui/spotlight-card';
+import { PulseMark } from '@/components/ui/pulse';
 
 interface BentoScenario {
   id: string;
@@ -180,7 +180,12 @@ export function BentoScenarios({
                 {item.description}
               </p>
             </div>
-            <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[var(--fg-subtle)] transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--fg)]" />
+            <PulseMark
+              size={18}
+              variant="retrace"
+              strokeWidth={11}
+              className="text-[var(--fg-subtle)] transition-colors duration-200 group-hover:text-[var(--accent)]"
+            />
           </div>
 
           {item.preview}

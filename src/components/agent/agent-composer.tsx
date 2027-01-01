@@ -33,6 +33,7 @@ import { SPRING_SNAPPY } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 import { DropdownSelect, type DropdownOption } from '@/components/ui/dropdown-select';
 import { ThinkingSlider } from '@/components/ui/thinking-slider';
+import { PulseMark } from '@/components/ui/pulse';
 
 interface AgentComposerProps {
   value: string;
@@ -544,11 +545,14 @@ export function AgentComposer({
                     whileTap={{ scale: 0.88 }}
                     transition={SPRING_SNAPPY}
                     onClick={onStop}
-                    className="flex h-8 w-8 items-center justify-center rounded-full bg-rose-500 text-white hover:opacity-90 transition-opacity cursor-pointer"
+                    className="group/stop flex h-8 w-8 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--accent-on)] hover:opacity-90 transition-opacity cursor-pointer"
                     aria-label="停止"
-                    title="停止当前执行"
+                    title="执行中（点击停止）"
                   >
-                    <Square className="h-3 w-3 fill-current" />
+                    <span className="group-hover/stop:hidden">
+                      <PulseMark size={18} variant="loading" strokeWidth={12} />
+                    </span>
+                    <Square className="hidden group-hover/stop:block h-3 w-3 fill-current" />
                   </motion.button>
                 ) : (
                   <motion.button

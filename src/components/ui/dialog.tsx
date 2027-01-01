@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { X } from 'lucide-react';
 import { SPRING_SMOOTH } from '@/lib/motion';
 import { cn } from '@/lib/utils';
+import { PulseMark } from '@/components/ui/pulse';
 
 export interface DialogProps {
   open: boolean;
@@ -62,7 +63,10 @@ export function Dialog({
           >
             <div className="flex items-start justify-between gap-4 border-b border-[var(--border)] px-5 py-4">
               <div>
-                <h2 className="text-base font-semibold tracking-tight text-[var(--fg)]">{title}</h2>
+                <h2 className="flex items-center gap-2 text-base font-semibold tracking-tight text-[var(--fg)]">
+                  <PulseMark size={16} variant="draw" strokeWidth={12} delay={0.1} className="text-[var(--accent)]" />
+                  {title}
+                </h2>
                 {description ? (
                   <p className="mt-1 text-xs text-[var(--fg-muted)]">{description}</p>
                 ) : null}

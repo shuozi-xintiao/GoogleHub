@@ -30,6 +30,7 @@ import { SettingsModal } from '@/components/agent/settings-modal';
 import { CommandPalette } from '@/components/agent/command-palette';
 import { CodeSeaCanvas } from '@/components/ui/code-sea-canvas';
 import { BentoScenarios } from '@/components/ui/bento-scenarios';
+import { PulseLine, PulseProgress } from '@/components/ui/pulse';
 import { EASE_OUT_EXPO } from '@/lib/motion';
 
 export default function AgentWorkspacePage() {
@@ -397,6 +398,7 @@ export default function AgentWorkspacePage() {
 
       <main className="flex-1 min-w-0 h-full flex overflow-hidden rounded-tl-2xl border-t border-l border-[var(--border)] bg-[var(--canvas)] transition-colors duration-250">
         <div className="flex-1 min-w-0 flex flex-col h-full relative">
+          <PulseProgress active={loading} />
           <AnimatePresence mode="wait" initial={false}>
             {activeNav === 'group' ? (
               <motion.div
@@ -468,6 +470,7 @@ export default function AgentWorkspacePage() {
                     <h1 className="font-serif text-[32px] sm:text-[38px] font-normal tracking-tight leading-tight text-[var(--fg)]">
                       {greeting ? `${greeting}，` : ''}我们今天要做什么？
                     </h1>
+                    <PulseLine className="w-48 h-5 mt-1" active={loading} nonce={pulseNonce} />
                   </motion.div>
 
                   <motion.div

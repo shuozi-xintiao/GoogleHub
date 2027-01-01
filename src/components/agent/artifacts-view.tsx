@@ -1,12 +1,13 @@
 'use client';
 
 import * as React from 'react';
-import { ArrowLeft, Download, FileCode2, PlaySquare, Package, MessageSquare } from 'lucide-react';
+import { ArrowLeft, Download, FileCode2, PlaySquare, MessageSquare } from 'lucide-react';
 import { toast } from 'sonner';
 import type { AgentArtifact } from '@/types';
 import { useAgentStore } from '@/store/use-agent-store';
 import { downloadTextFile } from '@/lib/storage-io';
 import { SpotlightCard } from '@/components/ui/spotlight-card';
+import { PulseLine, PulseMark } from '@/components/ui/pulse';
 
 interface IndexedArtifact {
   sessionId: string;
@@ -45,7 +46,10 @@ export function ArtifactsView() {
             <ArrowLeft className="h-3.5 w-3.5" />
             返回对话
           </button>
-          <h1 className="text-xl font-semibold tracking-tight text-[var(--fg)]">产物库</h1>
+          <div className="flex items-center gap-3">
+            <h1 className="font-serif text-[26px] font-normal tracking-tight text-[var(--fg)]">产物库</h1>
+            <PulseLine className="w-28 h-5" />
+          </div>
           <p className="text-xs text-[var(--fg-muted)]">
             自动汇总对话中由 Agent 生成的全部 Nano Banana 图片、Colab 笔记本与影音学习卡片。
           </p>
@@ -53,7 +57,7 @@ export function ArtifactsView() {
 
         {items.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-[var(--border-strong)] py-20 flex flex-col items-center justify-center gap-2 text-center">
-            <Package className="h-8 w-8 text-[var(--fg-subtle)]" />
+            <PulseMark size={40} variant="draw" strokeWidth={8} className="text-[var(--fg-subtle)]" />
             <div className="text-sm font-medium text-[var(--fg-secondary)]">暂无生成产物</div>
             <p className="text-xs text-[var(--fg-muted)]">
               在对话中使用 /生图、/Colab 或粘贴 YouTube 链接后，产物会自动归档到这里。
