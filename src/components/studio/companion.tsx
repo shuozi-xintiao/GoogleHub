@@ -1,3 +1,4 @@
+import { useTranslate } from '@/lib/locale';
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 import {
@@ -13,7 +14,7 @@ import type { ElectronFsResult } from '@/types/electron';
 import { copy, folderName, IconButton } from './common';
 import { Preview, renderable, Websites } from './preview';
 
-const Editor = dynamic(() => import('./editor'), { ssr: false, loading: () => <small>正在加载编辑器…</small> });
+const Editor = dynamic(() => import('./editor'), { ssr: false, loading: () => <small>…</small> });
 const tabs = [
   ['code', '代码', CodeXml], ['preview', '预览', MonitorPlay], ['web', '网页', Globe],
 ] as const;
@@ -28,16 +29,17 @@ interface DiskFile {
 function Directory({ cwd, path, current, refresh, open }: {
   cwd: string; path: string; current: string; refresh: number; open: (path: string) => void;
 }) {
+  const tr = useTranslate();
   const [listing, setListing] = useState<ElectronFsResult>();
   const [expanded, setExpanded] = useState<string[]>([]);
   useEffect(() => {
     let active = true;
     void listWorkspaceFiles({ cwd, dirPath: path, editor: true })
       .then(result => { if (active) setListing(result); })
-      .catch(() => { if (active) setListing({ ok: false, error: '目录读取失败' }); });
+      .catch(() => { if (active) setListing({ ok: false, error: tr('目录读取失败') }); });
     return () => { active = false; };
-  }, [cwd, path, refresh]);
-  if (!listing?.entries?.length) return <small>{!listing ? '加载中…' : listing.error || '空目录'}</small>;
+  }, [cwd, path, refresh, tr]);
+  if (!listing?.entries?.length) return <small>{!listing ? tr('加载中…') : listing.error || tr('空目录')}</small>;
   return listing.entries.map(entry => {
     const target = path ? path + '/' + entry.name : entry.name;
     const visible = expanded.includes(target);
@@ -59,6 +61,7 @@ const normalize = (value: string) => value.replace(/^\uFEFF/, '').replace(/\r\n/
 const template = '<!doctype html>\n<html lang="zh-CN">\n<head>\n  <meta charset="UTF-8">\n  <title>预览</title>\n</head>\n<body>\n  <h1>Hello, world!</h1>\n</body>\n</html>';
 
 export function Companion({ openFolder }: { openFolder: () => void }) {
+  const tr = useTranslate();
   const { companionOpen, companionTab: tab, snippet, activeWorkspace: cwd, permissionMode,
     closeCompanion, showPanel, openSnippet } = useHub();
   const [file, setFile] = useState<DiskFile>();
@@ -83,7 +86,7 @@ export function Companion({ openFolder }: { openFolder: () => void }) {
   const active = file?.cwd === cwd ? file : undefined;
   const dirty = !!file && file.text !== normalize(file.original);
   const current = snippet ? undefined : active;
-  const name = snippet ? '片段.' + (snippet.language || 'txt') : current?.path || '';
+  const name = snippet ? tr('片段.') + (snippet.language || 'txt') : current?.path || '';
   const text = snippet?.text ?? current?.text ?? '';
   const extension = name.split('.').pop()?.toLowerCase() || '';
   const readonly = live || (!snippet && permissionMode === 'readonly');
@@ -105,9 +108,9 @@ export function Companion({ openFolder }: { openFolder: () => void }) {
         useHub.setState({ snippet: null, companionTab: 'code' });
       }
     } catch (error) {
-      if (!auto) toast.error(error instanceof Error ? error.message : '文件读取失败');
+      if (!auto) toast.error(error instanceof Error ? error.message : tr('文件读取失败'));
     }
-  }, [cwd]);
+  }, [cwd, tr]);
 
   const save = useCallback(async () => {
     if (live) return;
@@ -122,9 +125,9 @@ export function Companion({ openFolder }: { openFolder: () => void }) {
       const result = await writeWorkspaceFile({ cwd, filePath: current.path, original: current.original, content });
       if (!result.ok) throw new Error(result.error);
       setFile(previous => previous?.path === current.path && previous.cwd === cwd ? { ...previous, original: content } : previous);
-      toast.success('已保存 ' + current.path);
-    } catch (error) { toast.error(error instanceof Error ? error.message : '保存失败'); }
-  }, [current, cwd, dirty, live, name, readonly, snippet]);
+      toast.success(tr('已保存') + ' ' + current.path);
+    } catch (error) { toast.error(error instanceof Error ? error.message : tr('保存失败')); }
+  }, [current, cwd, dirty, live, name, readonly, snippet, tr]);
 
   useEffect(() => {
     if (!dirty) return;
@@ -176,11 +179,11 @@ export function Companion({ openFolder }: { openFolder: () => void }) {
     setEntry(undefined);
     setServer('');
     const result = await api.previewProject({ cwd, paths, readonly: permissionMode === 'readonly' })
-      .catch(() => ({ kind: 'error' as const, error: '启动项目失败' }));
+      .catch(() => ({ kind: 'error' as const, error: tr('启动项目失败') }));
     if (token !== previewId.current || cwd !== useHub.getState().activeWorkspace) return;
     setStarting(false);
     if (result.kind === 'none') {
-      if (!automatic) setProblem('没有找到网页入口。请打开 HTML 文件或选择前端项目。');
+      if (!automatic) setProblem(tr('没有找到网页入口。请打开 HTML 文件或选择前端项目。'));
       return;
     }
     if (result.kind === 'server') {
@@ -239,7 +242,7 @@ export function Companion({ openFolder }: { openFolder: () => void }) {
 
   if (!companionOpen) return null;
   const choose = (path: string) => {
-    if (dirty && !confirm('放弃 ' + file?.path + ' 中未保存的修改？')) return;
+    if (dirty && !confirm(tr('放弃') + ' ' + file?.path + ' ' + tr('中未保存的修改？'))) return;
     pause();
     setEntry(undefined);
     setProblem('');
@@ -266,7 +269,7 @@ export function Companion({ openFolder }: { openFolder: () => void }) {
   const canPreview = renderable(extension) || (!!current && /^(?:[cm]?[jt]sx?|css|less|s[ac]ss|svelte|astro|vue)$/.test(extension));
   const resize = (next: number) => setWidth(Math.max(336, Math.min(next, (panel.current?.parentElement?.clientWidth ?? 960) - 355)));
 
-  return <aside ref={panel} aria-label="开发工作台" className={'companion' + (full ? ' expanded' : '')}
+  return <aside ref={panel} aria-label={tr('开发工作台')} className={'companion' + (full ? ' expanded' : '')}
     style={width && !full ? { width } : undefined}
     onKeyDown={event => {
       if (tab === 'code' && (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
@@ -274,7 +277,7 @@ export function Companion({ openFolder }: { openFolder: () => void }) {
         void save();
       }
     }}>
-    {!full && <div className="splitter" role="separator" aria-label="调整面板宽度" aria-orientation="vertical"
+    {!full && <div className="splitter" role="separator" aria-label={tr('调整面板宽度')} aria-orientation="vertical"
       tabIndex={0} aria-valuenow={width ?? 500} aria-valuemin={336} aria-valuemax={window.innerWidth}
       onDoubleClick={() => setWidth(undefined)}
       onPointerDown={event => event.currentTarget.setPointerCapture(event.pointerId)}
@@ -288,34 +291,34 @@ export function Companion({ openFolder }: { openFolder: () => void }) {
     <header className="panel-head">
       <div className="panel-tabs">
         {tabs.map(([value, label, Icon]) => <button key={value} aria-pressed={value === tab} onClick={() => view(value)}>
-          <Icon size={15}/>{label}
+          <Icon size={15}/>{tr(label)}
         </button>)}
       </div>
       <div className="flex-space"/>
-      <IconButton label={full ? '恢复分栏' : '展开面板'} onClick={() => setFull(!full)}>{full ? <Minimize2/> : <Maximize2/>}</IconButton>
-      <IconButton label="关闭面板" onClick={closeCompanion}><X/></IconButton>
+      <IconButton label={full ? tr('恢复分栏') : tr('展开面板')} onClick={() => setFull(!full)}>{full ? <Minimize2/> : <Maximize2/>}</IconButton>
+      <IconButton label={tr('关闭面板')} onClick={closeCompanion}><X/></IconButton>
     </header>
     {(live || starting || managed || (changed.length > 0 && !snippet)) && <div className="follow-bar">
-      <span className={live || starting ? 'streaming' : ''}>{live ? '正在写入' : starting ? '正在启动预览' : changed.length ? '本轮修改' : '服务运行中'}</span>
-      {changed.length > 0 && <select aria-label="本轮修改文件" value={current?.path ?? ''} onChange={event => choose(event.target.value)}>
+      <span className={live || starting ? 'streaming' : ''}>{live ? tr('正在写入') : starting ? tr('正在启动预览') : changed.length ? tr('本轮修改') : tr('服务运行中')}</span>
+      {changed.length > 0 && <select aria-label={tr('本轮修改文件')} value={current?.path ?? ''} onChange={event => choose(event.target.value)}>
         {changed.map(path => <option key={path} value={path}>{path}</option>)}
       </select>}
-      {live && <button onClick={pause}>暂停跟随</button>}
-      {managed && <button onClick={() => { stopServer(); showPanel('code'); }}>停止服务</button>}
+      {live && <button onClick={pause}>{tr('暂停跟随')}</button>}
+      {managed && <button onClick={() => { stopServer(); showPanel('code'); }}>{tr('停止服务')}</button>}
     </div>}
     {tab === 'web' ? <Websites/> : tab === 'preview' ?
-      starting ? <div className="panel-empty">正在准备项目预览…</div> :
-      problem ? <div className="panel-empty"><p>{problem}</p><button className="outline" onClick={() => view('preview')}>重新检测</button></div> :
+      starting ? <div className="panel-empty">{tr('正在准备项目预览…')}</div> :
+      problem ? <div className="panel-empty"><p>{problem}</p><button className="outline" onClick={() => view('preview')}>{tr('重新检测')}</button></div> :
       <Preview key={server + previewPath} extension={selectedEntry ? previewPath.split('.').pop()!.toLowerCase() : extension}
         text={selectedEntry?.content ?? text} path={previewPath} cwd={cwd}
         url={serverSource === name ? server : ''} connect={url => { if (managed) stopServer(); setServerSource(name); setServer(url); }}/> :
       <>
         <div className="panel-line">
-          <IconButton label="文件树" active={showTree} onClick={() => cwd ? setTree(!tree) : openFolder()}><FolderTree/></IconButton>
-          <button className="folder-name" title={cwd || '选择工作区'} onClick={openFolder}>{folderName(cwd)}</button>
+          <IconButton label={tr('文件树')} active={showTree} onClick={() => cwd ? setTree(!tree) : openFolder()}><FolderTree/></IconButton>
+          <button className="folder-name" title={cwd || tr('选择工作区')} onClick={openFolder}>{folderName(cwd) || tr('选择工作区')}</button>
           <div className="flex-space"/>
-          {snippet && <button onClick={() => useHub.setState({ snippet: null })}>返回项目</button>}
-          <IconButton label="刷新项目" onClick={reload}><RefreshCw/></IconButton>
+          {snippet && <button onClick={() => useHub.setState({ snippet: null })}>{tr('返回项目')}</button>}
+          <IconButton label={tr('刷新项目')} onClick={reload}><RefreshCw/></IconButton>
         </div>
         <div className="project">
           {showTree && <div key={cwd} className={'tree' + (name ? '' : ' only')}>
@@ -325,10 +328,10 @@ export function Companion({ openFolder }: { openFolder: () => void }) {
             <div className="panel-line">
               <FileCode2 size={16}/><strong title={name}>{current && dirty ? '● ' : ''}{name}</strong>
               <div className="flex-space"/>
-              {canPreview && <IconButton label="预览文件" onClick={() => view('preview')}><MonitorPlay/></IconButton>}
-              <IconButton label="复制全部" onClick={() => void copy(text)}><Copy/></IconButton>
-              {readonly ? <small>只读</small> : <button className="icon" disabled={!snippet && !dirty}
-                aria-label={snippet ? '下载片段' : '保存文件'} title={snippet ? '下载片段' : '保存文件 · Ctrl S'} onClick={save}>
+              {canPreview && <IconButton label={tr('预览文件')} onClick={() => view('preview')}><MonitorPlay/></IconButton>}
+              <IconButton label={tr('复制全部')} onClick={() => void copy(text)}><Copy/></IconButton>
+              {readonly ? <small>{tr('只读')}</small> : <button className="icon" disabled={!snippet && !dirty}
+                aria-label={snippet ? tr('下载片段') : tr('保存文件')} title={snippet ? tr('下载片段') : tr('保存文件 · Ctrl S')} onClick={save}>
                 {snippet ? <Download/> : <Save/>}
               </button>}
             </div>
@@ -338,11 +341,11 @@ export function Companion({ openFolder }: { openFolder: () => void }) {
                 if (snippet) useHub.setState({ snippet: { ...snippet, text: value } });
                 else setFile(previous => previous && { ...previous, text: value });
               }}/>
-            <footer><span>{extension.toUpperCase() || 'TEXT'}</span><span>UTF-8</span><span>{text.split('\n').length} 行</span></footer>
+            <footer><span>{extension.toUpperCase() || 'TEXT'}</span><span>UTF-8</span><span>{text.split('\n').length} {tr('行')}</span></footer>
           </div> : !cwd && <div className="panel-empty">
-            <FolderOpen/><h3>打开一个项目</h3><p>选择工作区浏览和编辑文件，或从对话中的代码块打开片段。</p>
-            <button className="primary" onClick={openFolder}><FolderOpen/>选择工作区</button>
-            <button className="quiet" onClick={() => openSnippet(template, 'html', false)}>新建 HTML 草稿</button>
+            <FolderOpen/><h3>{tr('打开一个项目')}</h3><p>{tr('选择工作区浏览和编辑文件，或从对话中的代码块打开片段。')}</p>
+            <button className="primary" onClick={openFolder}><FolderOpen/>{tr('选择工作区')}</button>
+            <button className="quiet" onClick={() => openSnippet(template, 'html', false)}>{tr('新建 HTML 草稿')}</button>
           </div>}
         </div>
       </>}

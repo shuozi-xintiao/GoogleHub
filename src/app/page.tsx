@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useLocale, useTranslate } from '@/lib/locale';
 import { Toaster, toast } from 'sonner';
 import { DEFAULT_API_MODEL } from '@/data/models';
 import { useAgentRun } from '@/hooks/use-agent-run';
@@ -16,6 +17,9 @@ import { Settings, Workspaces } from '@/components/studio/settings';
 import { Group, Perks, Tasks } from '@/components/studio/views';
 
 export default function Workspace() {
+  const locale = useLocale();
+  const tr = useTranslate();
+  useEffect(() => { document.documentElement.lang = locale; }, [locale]);
   useEngineDiscovery();
   const appearance = useWallpaper();
   const nav = useAgentStore((state) => state.activeNav);
@@ -39,7 +43,7 @@ export default function Workspace() {
 
   const send = (prompt: string, taskId?: string) => {
     if (!prompt.trim()) return;
-    if (running) return toast.info('请先等待当前对话结束');
+    if (running) return toast.info(tr('请先等待当前对话结束'));
     void run(async (signal) => {
       const store = useAgentStore.getState();
       if (taskId) store.markAutomatedTaskRun(taskId);

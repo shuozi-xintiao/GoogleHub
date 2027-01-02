@@ -1,3 +1,4 @@
+import { useTranslate } from '@/lib/locale';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, ExternalLink, FileCode2, Globe, Monitor, RefreshCw, Smartphone } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
@@ -36,18 +37,20 @@ async function htmlDocument(text: string, path: string, cwd: string) {
 }
 
 function HtmlFrame({ text, path, cwd }: { text: string; path: string; cwd: string }) {
+  const tr = useTranslate();
   const [document, setDocument] = useState('');
   useEffect(() => {
     let active = true;
     void htmlDocument(text, path, cwd).then(result => {
       if (active) setDocument(result);
-    }).catch(() => { if (active) toast.error('预览载入失败'); });
+    }).catch(() => { if (active) toast.error(tr('预览载入失败')); });
     return () => { active = false; };
-  }, [text, path, cwd]);
-  return <iframe className="rendered" title="文件预览" sandbox="allow-scripts" referrerPolicy="no-referrer" srcDoc={document}/>;
+  }, [text, path, cwd, tr]);
+  return <iframe className="rendered" title={tr('文件预览')} sandbox="allow-scripts" referrerPolicy="no-referrer" srcDoc={document}/>;
 }
 
 function LocalServer({ url }: { url: string }) {
+  const tr = useTranslate();
   const host = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -61,8 +64,8 @@ function LocalServer({ url }: { url: string }) {
   }, []);
   return <div className="local-server" ref={host}>
     {failed ? <div className="panel-empty">
-      <Monitor/><h3>暂时连不上本地服务</h3>
-      <p>确认项目已启动、端口填写正确，再点击刷新。</p>
+      <Monitor/><h3>{tr('暂时连不上本地服务')}</h3>
+      <p>{tr('确认项目已启动、端口填写正确，再点击刷新。')}</p>
     </div> : <webview src={url} partition="hub-local-preview"/>}
   </div>;
 }
@@ -70,6 +73,7 @@ function LocalServer({ url }: { url: string }) {
 export function Preview({ extension, path, text, cwd, url, connect }: {
   extension: string; path: string; text: string; cwd: string; url: string; connect: (url: string) => void;
 }) {
+  const tr = useTranslate();
   const [address, setAddress] = useState(url);
   const [reload, setReload] = useState(0);
   const [mobile, setMobile] = useState(false);
@@ -82,28 +86,28 @@ export function Preview({ extension, path, text, cwd, url, connect }: {
       if (!['localhost', '127.0.0.1', '[::1]'].includes(target.hostname) || target.username || target.password) throw new Error();
       connect(target.href);
       setReload(value => value + 1);
-    } catch { toast.error('请输入本地地址，例如 localhost:5173'); }
+    } catch { toast.error(tr('请输入本地地址，例如 localhost:5173')); }
   };
   return <>
     <form className="panel-line" onSubmit={event => { event.preventDefault(); local(); }}>
-      {url && <IconButton label="返回文件预览" onClick={() => { setAddress(''); connect(''); }}><FileCode2/></IconButton>}
+      {url && <IconButton label={tr('返回文件预览')} onClick={() => { setAddress(''); connect(''); }}><FileCode2/></IconButton>}
       <div className="address">
-        <input aria-label="本地开发服务器" placeholder="自动预览 · 可选本地地址" value={address} onChange={event => setAddress(event.target.value)}/>
-        <button aria-label="连接预览" title="连接预览" type="submit"><ArrowRight size={15}/></button>
+        <input aria-label={tr('本地开发服务器')} placeholder={tr('自动预览 · 可选本地地址')} value={address} onChange={event => setAddress(event.target.value)}/>
+        <button aria-label={tr('连接预览')} title={tr('连接预览')} type="submit"><ArrowRight size={15}/></button>
       </div>
-      <IconButton label={mobile ? '自适应宽度' : '手机宽度'} active={mobile} onClick={() => setMobile(!mobile)}>
+      <IconButton label={mobile ? tr('自适应宽度') : tr('手机宽度')} active={mobile} onClick={() => setMobile(!mobile)}>
         {mobile ? <Monitor/> : <Smartphone/>}
       </IconButton>
-      <IconButton label="刷新预览" onClick={() => setReload(value => value + 1)}><RefreshCw/></IconButton>
-      {url && <IconButton label="浏览器打开" onClick={() => void openExternalUrl(url)}><ExternalLink/></IconButton>}
+      <IconButton label={tr('刷新预览')} onClick={() => setReload(value => value + 1)}><RefreshCw/></IconButton>
+      {url && <IconButton label={tr('浏览器打开')} onClick={() => void openExternalUrl(url)}><ExternalLink/></IconButton>}
     </form>
     <div className={'preview-frame' + (mobile ? ' mobile' : '')} key={reload}>
       {url ? (desktop ? <LocalServer key={url} url={url}/> :
-        <iframe title="本地开发服务器" sandbox="allow-scripts allow-forms" src={url}/>) :
+        <iframe title={tr('本地开发服务器')} sandbox="allow-scripts allow-forms" src={url}/>) :
         !renderable(extension) ? <div className="panel-empty">
-          <Monitor/><h3>预览项目</h3>
-          <p>打开 HTML、SVG、Markdown 或选择前端项目，工作台会自动准备预览。</p>
-          <button className="outline" onClick={() => showCode('code')}>浏览代码</button>
+          <Monitor/><h3>{tr('预览项目')}</h3>
+          <p>{tr('打开 HTML、SVG、Markdown 或选择前端项目，工作台会自动准备预览。')}</p>
+          <button className="outline" onClick={() => showCode('code')}>{tr('浏览代码')}</button>
         </div> : extension.startsWith('m') ?
         <div className="prose"><ReactMarkdown remarkPlugins={[remarkGfm]} components={{
           a: ({ children }) => <span>{children}</span>, img: ({ alt }) => <span>{alt}</span>,
@@ -113,6 +117,7 @@ export function Preview({ extension, path, text, cwd, url, connect }: {
 }
 
 export function Websites() {
+  const tr = useTranslate();
   const { companionUrl: url, companionTitle: title, openCompanion } = useHub();
   const [reload, setReload] = useState(0);
   const desktop = useDesktop();
@@ -120,15 +125,15 @@ export function Websites() {
   return <>
     {valid ? <>
       <div className="panel-line">
-        <button className="site-back" onClick={() => openCompanion('', '')}><Globe size={15}/>全部网站</button>
+        <button className="site-back" onClick={() => openCompanion('', '')}><Globe size={15}/>{tr('全部网站')}</button>
         <strong>{title}</strong><div className="flex-space"/>
-        <IconButton label="刷新网页" onClick={() => setReload(reload + 1)}><RefreshCw/></IconButton>
-        <IconButton label="浏览器打开" onClick={() => void openExternalUrl(url)}><ExternalLink/></IconButton>
+        <IconButton label={tr('刷新网页')} onClick={() => setReload(reload + 1)}><RefreshCw/></IconButton>
+        <IconButton label={tr('浏览器打开')} onClick={() => void openExternalUrl(url)}><ExternalLink/></IconButton>
       </div>
       {desktop ? <webview key={url + reload} src={url} partition="persist:google-hub"/> :
-        <button className="outline" onClick={() => void openExternalUrl(url)}>在浏览器打开</button>}
+        <button className="outline" onClick={() => void openExternalUrl(url)}>{tr('在浏览器打开')}</button>}
     </> : <div className="sites">
-      <h3>常用网站</h3>
+      <h3>{tr('常用网站')}</h3>
       {GOOGLE_PERKS.filter(item => ['youtube','notebooklm','colab','drive','flow-veo','ai-studio','gemini'].includes(item.id))
         .map(item => <button key={item.id} onClick={() => openCompanion(item.officialUrl, item.shortLabel)}>
           <Globe size={17}/>{item.shortLabel}<ArrowRight size={15}/></button>)}

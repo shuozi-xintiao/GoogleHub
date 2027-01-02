@@ -9,6 +9,15 @@ dialog[open] { animation: rise .2s both; }
 dialog::backdrop { animation: shade .18s; background: #00000078; backdrop-filter: blur(9px); }
 .modal { padding: 24px 26px 27px; }
 .modal header { margin-bottom: 21px; }
+.language-picker { margin-bottom: 14px; }
+.language-picker select { width: auto; }
+.rail .star-entry { margin-block: 8px; }
+.star-entry svg:first-child, .star-gift > svg { color: #cb901e; }
+.star-gift { display: grid; justify-items: center; gap: 14px; line-height: 1.65; text-align: center; }
+.star-gift > svg { padding: 14px; border-radius: 50%; background: #fbbd271c; width: 66px; height: 66px; }
+.star-gift p { color: var(--muted); max-width: 40ch; }
+.star-gift strong { animation: rise .35s both; }
+.star-gift .tools { flex-wrap: wrap; justify-content: center; }
 .modal header .icon { background: var(--hover); border-radius: 50%; }
 .tabs { display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: 12px; background: var(--hover); margin-bottom: 20px; overflow-x: auto; }
 .tabs button { color: var(--muted); font-size: 13px; flex: 1; }

@@ -1,3 +1,4 @@
+import { useTranslate, translate } from '@/lib/locale';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { X, UsersRound, Blocks, Clock3, Layers3, MessagesSquare } from 'lucide-react';
 import pulse from '@/data/pulse.json';
@@ -29,6 +30,7 @@ export function IconButton({ label, onClick, children, active = false }: {
 export function Modal({ title, close, children }: {
   title: string; close: () => void; children: ReactNode;
 }) {
+  const tr = useTranslate();
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const element = dialog.current!;
@@ -38,7 +40,7 @@ export function Modal({ title, close, children }: {
   return <dialog ref={dialog} aria-label={title} onCancel={close}
     onClick={(event) => { if (event.target === event.currentTarget) close(); }}>
     <section className="modal">
-      <header className="row"><h2 className="tools"><Brand/>{title}</h2><IconButton label="关闭" onClick={close}><X /></IconButton></header>
+      <header className="row"><h2 className="tools"><Brand/>{title}</h2><IconButton label={tr('关闭')} onClick={close}><X /></IconButton></header>
       {children}
     </section>
   </dialog>;
@@ -61,8 +63,8 @@ export function Toggle({ checked, label, change }: {
 }
 
 export async function copy(text: string) {
-  if (await copyToClipboard(text)) toast.success('已复制');
-  else toast.error('复制失败');
+  if (await copyToClipboard(text)) toast.success(translate('已复制'));
+  else toast.error(translate('复制失败'));
 }
 
 export function newChat() {
@@ -72,5 +74,5 @@ export function newChat() {
 }
 
 export function folderName(path: string) {
-  return path.split(/[\\/]/).filter(Boolean).at(-1) || '选择工作区';
+  return path.split(/[\\/]/).filter(Boolean).at(-1) || '';
 }

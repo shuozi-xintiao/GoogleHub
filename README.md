@@ -7,7 +7,11 @@
 
 [下载发布版](https://github.com/shuozi-xintiao/GoogleHub/releases/latest) · [连接 Google 服务](docs/google-services.md) · [开发与打包](docs/development.md) · [反馈问题](https://github.com/shuozi-xintiao/GoogleHub/issues)
 
-**[v1.6.0 更新日志](CHANGELOG.md)** · [Windows 安装版](https://github.com/shuozi-xintiao/GoogleHub/releases/download/v1.6.0/GoogleHub-Setup.exe) · [Windows 免安装版](https://github.com/shuozi-xintiao/GoogleHub/releases/download/v1.6.0/GoogleHub-Portable.exe)
+**[v1.7.0 更新日志](CHANGELOG.md)** · [Windows 安装版](https://github.com/shuozi-xintiao/GoogleHub/releases/download/v1.7.0/GoogleHub-Setup.exe) · [Windows 免安装版](https://github.com/shuozi-xintiao/GoogleHub/releases/download/v1.7.0/GoogleHub-Portable.exe)
+
+> **下载后点 Star 有惊喜！** 在 [GitHub 仓库](https://github.com/shuozi-xintiao/GoogleHub) 右上角点亮 Star，再回到应用侧边栏选择「送一颗 Star → 我已点星，拆礼物」。安装版和免安装版都能参加，跳过不影响使用。
+
+界面支持简体中文、英语、日语、韩语、西班牙语和法语。默认跟随系统，打开「设置 → 界面语言」即可切换，选择会保存在本机。
 
 ## 第一次使用
 

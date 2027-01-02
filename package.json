@@ -1,6 +1,6 @@
 {
   "name": "googlehub",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "license": "PolyForm-Noncommercial-1.0.0",
   "description": "GoogleHub — Google AI Pro 全权益自主调度 AI Agent 桌面工作台（非商用开源）",
   "author": "GoogleHub Contributors <277036401+shuozi-xintiao@users.noreply.github.com>",
@@ -90,6 +90,9 @@
       "artifactName": "GoogleHub-Portable.exe"
     },
     "nsis": {
+      "include": "build/installer.nsh",
+      "installerLanguages": ["en_US", "zh_CN", "ja_JP", "ko_KR", "es_ES", "fr_FR"],
+      "displayLanguageSelector": true,
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,

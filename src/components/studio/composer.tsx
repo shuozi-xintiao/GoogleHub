@@ -1,3 +1,4 @@
+import { useTranslate } from '@/lib/locale';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   ArrowUp, ChevronDown, CodeXml, FolderOpen, Image as ImageIcon, Play,
@@ -22,17 +23,18 @@ const prompts = [
 ] as const;
 
 export function Welcome({ fill, children }: { fill: (text: string) => void; children: ReactNode }) {
+  const tr = useTranslate();
   const [offset, setOffset] = useState(0);
   return <div className="welcome column">
     <div className="signature" aria-hidden><Brand/></div>
-    <h1>今天想做点什么？</h1>
+    <h1>{tr('今天想做点什么？')}</h1>
     {children}
     <div className="shortcuts">
       {prompts.slice(offset, offset + 4).map(([title, provider, Icon, prompt]) =>
-        <button key={title} className="shortcut" title={provider} onClick={() => fill(prompt)}>
-          <Icon size={16}/>{title}
+        <button key={title} className="shortcut" title={provider} onClick={() => fill(tr(prompt))}>
+          <Icon size={16}/>{tr(title)}
         </button>)}
-      <IconButton label="换一组" onClick={() => setOffset(offset ? 0 : 4)}><RotateCw size={15}/></IconButton>
+      <IconButton label={tr('换一组')} onClick={() => setOffset(offset ? 0 : 4)}><RotateCw size={15}/></IconButton>
     </div>
   </div>;
 }
@@ -48,13 +50,14 @@ interface ComposerProps {
 }
 
 export function Composer({ value, change, submit, running, stop, apiModel, openFolder }: ComposerProps) {
+  const tr = useTranslate();
   const { engine, integrations, autoSelectPerks, setAutoSelectPerks, activeWorkspace, composerFocusNonce } = useHub();
   const [menu, setMenu] = useState('');
   const [cursor, setCursor] = useState(0);
   const editor = useRef<HTMLTextAreaElement>(null);
   const root = useRef<HTMLDivElement>(null);
   const [above, setAbove] = useState(false);
-  const intents = SLASH_INTENTS.filter((item) => (item.cmd + item.label).toLowerCase().includes(value.slice(1).toLowerCase()));
+  const intents = SLASH_INTENTS.filter((item) => (item.cmd + tr(item.label)).toLowerCase().includes(value.slice(1).toLowerCase()));
   const slash = menu === 'slash' && intents.length > 0;
   const show = (name: string) => {
     const bounds = root.current?.getBoundingClientRect();
@@ -87,7 +90,7 @@ export function Composer({ value, change, submit, running, stop, apiModel, openF
     };
   }, [menu]);
   return <div className="composer" ref={root}>
-    <textarea ref={editor} value={value} rows={3} aria-label="输入消息" placeholder="描述任务，输入 / 使用指令，@ 调用权益"
+    <textarea ref={editor} value={value} rows={3} aria-label={tr('输入消息')} placeholder={tr('描述任务，输入 / 使用指令，@ 调用权益')}
       onChange={(event) => {
         const text = event.target.value;
         change(text);
@@ -109,17 +112,17 @@ export function Composer({ value, change, submit, running, stop, apiModel, openF
         }
       }}/>
     <div className="composer-actions tools">
-      <IconButton label="选择工作区" onClick={() => { setMenu(''); openFolder(); }}>{activeWorkspace ? <FolderOpen/> : <Plus/>}</IconButton>
+      <IconButton label={tr('选择工作区')} onClick={() => { setMenu(''); openFolder(); }}>{activeWorkspace ? <FolderOpen/> : <Plus/>}</IconButton>
       <button className={'auto' + (autoSelectPerks ? ' enabled' : '')} aria-pressed={autoSelectPerks}
-        onClick={() => setAutoSelectPerks(!autoSelectPerks)} title="自动调度权益"><Brand/><span>自动调度</span></button>
+        onClick={() => setAutoSelectPerks(!autoSelectPerks)} title={tr('自动调度权益')}><Brand/><span>{tr('自动调度')}</span></button>
       {activeWorkspace && <small className="workspace-name">{folderName(activeWorkspace)}</small>}
       <div className="flex-space"/>
-      <button className="engine" aria-expanded={menu === 'engine'} onClick={() => show('engine')} title="引擎与模型">
+      <button className="engine" aria-expanded={menu === 'engine'} onClick={() => show('engine')} title={tr('引擎与模型')}>
         <span>{engine === 'gemini-api' ? modelLabel(apiModel, integrations.gemini.catalog ?? []) : ENGINE_LABELS[engine]}</span>
         <ChevronDown size={14}/>
       </button>
-      <IconButton label="调度与权限" onClick={() => show('options')} active={menu === 'options'}><SlidersHorizontal/></IconButton>
-      <button className="send" aria-label={running ? '停止' : '发送'} disabled={!running && !value.trim()}
+      <IconButton label={tr('调度与权限')} onClick={() => show('options')} active={menu === 'options'}><SlidersHorizontal/></IconButton>
+      <button className="send" aria-label={running ? tr('停止') : tr('发送')} disabled={!running && !value.trim()}
         onClick={() => { setMenu(''); if (running) stop(); else submit(); }}>
         {running ? <Square fill="currentColor" size={15}/> : <ArrowUp size={22}/>}
       </button>
@@ -127,7 +130,7 @@ export function Composer({ value, change, submit, running, stop, apiModel, openF
     {(slash || menu === 'engine' || menu === 'options') &&
       <div key={menu} className={'flyout ' + menu + '-menu' + (above ? ' above' : '')}>
         {slash ? intents.map((item, position) => <button key={item.cmd} className={cursor === position ? 'selected' : ''}
-          onClick={() => insert(position)}>{item.label}<small>{item.cmd}</small></button>)
+          onClick={() => insert(position)}>{tr(item.label)}<small>{item.cmd}</small></button>)
           : <Options advanced={menu === 'options'} apiModel={apiModel}/>}
       </div>}
   </div>;

@@ -52,7 +52,7 @@ async function request(req, method, params, signal, project) {
   };
   const version = '2025-06-18';
   if (!project) {
-    const init = await send('initialize', { protocolVersion: version, capabilities: {}, clientInfo: { name: 'GoogleHub', version: '1.6.0' } });
+    const init = await send('initialize', { protocolVersion: version, capabilities: {}, clientInfo: { name: 'GoogleHub', version: '1.7.0' } });
     if (!init.protocolVersion) throw new Error('MCP 服务未完成初始化');
     headers['MCP-Protocol-Version'] = init.protocolVersion;
     await send('notifications/initialized', {}, true);
