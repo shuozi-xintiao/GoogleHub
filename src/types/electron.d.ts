@@ -2,8 +2,8 @@ export interface GeminiContentPart {
   text?: string;
   inlineData?: { mimeType: string; data: string };
   fileData?: { fileUri: string; mimeType?: string };
-  functionCall?: { name: string; args?: Record<string, unknown> };
-  functionResponse?: { name: string; response: Record<string, unknown> };
+  functionCall?: { id?: string; name: string; args?: Record<string, unknown> };
+  functionResponse?: { id?: string; name: string; response: Record<string, unknown> };
 }
 
 export interface GeminiContent {
@@ -22,6 +22,8 @@ export interface GeminiFunctionDeclaration {
 }
 
 export interface ElectronGeminiAgentRequest {
+  stream?: boolean;
+  requestId?: string;
   apiKey: string;
   model: string;
   baseUrl?: string;
@@ -29,12 +31,13 @@ export interface ElectronGeminiAgentRequest {
   contents: GeminiContent[];
   functionDeclarations?: GeminiFunctionDeclaration[];
   thinkingBudget?: number;
+  thinkingLevel?: import('./agent').ThinkingLevel;
 }
 
 export interface ElectronGeminiAgentResponse {
   ok: boolean;
   text: string;
-  functionCalls: Array<{ name: string; args: Record<string, unknown> }>;
+  functionCalls: Array<{ id?: string; name: string; args: Record<string, unknown> }>;
   rawContent?: GeminiContent;
   model?: string;
   durationMs?: number;
@@ -155,7 +158,7 @@ export interface AgyModelOption {
 export interface AgyUsageItem {
   group: string;
   metric: string;
-  remainingPct: number;
+  remainingPct: number | null;
   resetAt: string;
 }
 
@@ -213,6 +216,8 @@ export interface ElectronAPI {
   updateDesktopPrefs: (
     patch: Partial<ElectronDesktopPrefs>
   ) => Promise<ElectronDesktopPrefs>;
+  geminiModels: (req: { apiKey: string; baseUrl?: string }) =>
+    Promise<{ ok: boolean; models: import('@/data/models').ApiModel[]; error?: string }>;
   geminiGenerate: (req: ElectronGeminiPingRequest) => Promise<ElectronGeminiPingResponse>;
   geminiAgentTurn: (req: ElectronGeminiAgentRequest) => Promise<ElectronGeminiAgentResponse>;
   geminiGenerateImage: (req: ElectronGeminiImageRequest) => Promise<ElectronGeminiImageResponse>;
@@ -224,9 +229,17 @@ export interface ElectronAPI {
     command?: string;
     cwd?: string;
   }) => Promise<{ ok: boolean; error?: string }>;
-  fsListDir: (req: { dirPath?: string; cwd?: string }) => Promise<ElectronFsResult>;
-  fsReadFile: (req: { filePath: string; cwd?: string }) => Promise<ElectronFsResult>;
+  watchWorkspace: (req: { cwd: string; id: string }) => Promise<boolean>;
+  finishWorkspace: (req: { id: string; abort: boolean }) => Promise<void>;
+  onWorkspaceSource: (cb: (event: { id: string; path: string; content: string }) => void) => () => void;
+  previewProject: (req: { cwd: string; paths: string[]; readonly: boolean }) => Promise<
+    { kind: 'server'; url: string } | { kind: 'file'; path: string; content: string } |
+    { kind: 'none' } | { kind: 'error'; error: string }>;
+  stopPreview: () => Promise<void>;
+  fsListDir: (req: { dirPath?: string; cwd?: string; editor?: boolean }) => Promise<ElectronFsResult>;
+  fsReadFile: (req: { filePath: string; cwd?: string; editor?: boolean }) => Promise<ElectronFsResult>;
   fsWriteFile: (req: {
+    original?: string;
     filePath: string;
     content: string;
     cwd?: string;
@@ -235,11 +248,15 @@ export interface ElectronAPI {
     filePath: string;
     cwd?: string;
   }) => Promise<{ ok: boolean; dataUrl?: string; mimeType?: string; error?: string }>;
+  googleConnection: (action: 'status' | 'connect' | 'disconnect', service?: string) =>
+    Promise<{ ok: boolean; services?: string[]; error?: string }>;
+  googleExecute: (req: { operation: string; args: Record<string, unknown>; readonly: boolean; requestId: string; apiKey?: string }) =>
+    Promise<{ ok: boolean; data?: Record<string, unknown>; error?: string }>;
   engineDetect: () => Promise<DetectedEngines>;
   engineAbort: (requestId: string) => Promise<void>;
   onEngineChunk: (cb: (chunk: EngineChunkEvent) => void) => () => void;
   agyModels: () => Promise<{ ok: boolean; models: AgyModelOption[]; error?: string }>;
-  agyUsage: () => Promise<{ ok: boolean; items: AgyUsageItem[]; error?: string }>;
+  agyUsage: () => Promise<{ ok: boolean; items: AgyUsageItem[]; email?: string; signedIn?: boolean; error?: string }>;
   agyRunStart: (req: {
     requestId: string;
     prompt: string;

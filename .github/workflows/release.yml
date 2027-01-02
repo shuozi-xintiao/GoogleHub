@@ -41,11 +41,8 @@ jobs:
       - name: Generate icons
         run: npm run build:icon
 
-      - name: TypeScript typecheck
-        run: npx tsc --noEmit
-
-      - name: Next.js static export build
-        run: npm run build
+      - name: Lint, typecheck and build static export
+        run: npm run check
 
       - name: Package desktop app (${{ matrix.os }})
         run: ${{ matrix.build_cmd }}

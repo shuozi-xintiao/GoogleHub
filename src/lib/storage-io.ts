@@ -1,3 +1,4 @@
+import { normalizeHubState } from './hub-state';
 import {
   HUB_SCHEMA_VERSION,
   type HubExportBundle,
@@ -73,58 +74,41 @@ export function parseAndValidateImportBundle(rawText: string): ParseImportResult
   const isHubBundle = obj.app === 'googlehub' || obj.app === 'google-ai-pro-hub';
   const data = isHubBundle && obj.data ? obj.data : obj;
 
-  if (!data.integrations || typeof data.integrations !== 'object') {
+  if (!data.integrations || typeof data.integrations !== 'object' || Array.isArray(data.integrations)) {
     return {
       ok: false,
       error: '缺少 integrations 配置字段，请确认这是由 GoogleHub 导出的备份文件。',
     };
   }
 
-  const warnings: string[] = [];
-  if (isHubBundle && obj.redactedSecrets) {
-    warnings.push('检测到此备份已脱敏密钥，导入后将保留当前本地已填的 API Key 与 MCP 鉴权头。');
+  const { sessions, groupMessages, automations, integrations } = data;
+  const servers = integrations.mcpServers;
+  if (sessions != null && (!Array.isArray(sessions) || sessions.some((session) =>
+    typeof session?.id !== 'string' || typeof session.title !== 'string' ||
+    !Array.isArray(session.messages) || session.messages.some((message) =>
+      typeof message?.content !== 'string' ||
+      (message.steps != null && !Array.isArray(message.steps)) ||
+      (message.artifacts != null && !Array.isArray(message.artifacts))
+    )
+  ))) return { ok: false, error: '备份文件中的会话或消息格式不正确。' };
+
+  if (servers != null && (!Array.isArray(servers) || servers.some((server) =>
+    typeof server?.id !== 'string' || typeof server.endpoint !== 'string' ||
+    typeof server.name !== 'string' || (server.authHeader != null && typeof server.authHeader !== 'string')
+  ))) return { ok: false, error: '备份文件中的 MCP 服务格式不正确。' };
+
+  if (groupMessages != null && (!Array.isArray(groupMessages) ||
+    groupMessages.some((message) => typeof message?.content !== 'string'))) {
+    return { ok: false, error: '备份文件中的群聊消息格式不正确。' };
+  }
+  if (automations != null && (!Array.isArray(automations) ||
+    automations.some((task) => typeof task?.prompt !== 'string' || typeof task.title !== 'string'))) {
+    return { ok: false, error: '备份文件中的自动化任务格式不正确。' };
   }
 
-  return {
-    ok: true,
-    warnings,
-    state: {
-      schemaVersion: HUB_SCHEMA_VERSION,
-      theme: data.theme ?? 'light',
-      engine: data.engine ?? 'antigravity',
-      agyModel: data.agyModel ?? 'gemini-4-neon-high',
-      apiThinkingLevel: data.apiThinkingLevel ?? 'high',
-      autoSelectPerks: data.autoSelectPerks ?? true,
-      permissionMode: data.permissionMode ?? 'standard',
-      agentMode: data.agentMode ?? 'all',
-      workspaces: Array.isArray(data.workspaces) ? data.workspaces : [],
-      activeWorkspace: data.activeWorkspace ?? '',
-      sessions: Array.isArray(data.sessions) ? data.sessions : [],
-      activeSessionId: data.activeSessionId ?? null,
-      groupMessages: Array.isArray(data.groupMessages) ? data.groupMessages : [],
-      groupActiveAgents:
-        Array.isArray(data.groupActiveAgents) && data.groupActiveAgents.length
-          ? data.groupActiveAgents
-          : ['architect', 'engineer', 'designer', 'critic'],
-      automations: Array.isArray(data.automations) ? data.automations : [],
-      perkUsage: (data.perkUsage ?? {}) as HubPersistedState['perkUsage'],
-      integrations: {
-        gemini: data.integrations.gemini ?? {
-          apiKey: '',
-          defaultModel: 'gemini-2.5-pro',
-          baseUrl: '',
-          enabled: true,
-        },
-        mcpServers: Array.isArray(data.integrations.mcpServers)
-          ? data.integrations.mcpServers
-          : [],
-        desktop: data.integrations.desktop ?? {
-          minimizeToTray: true,
-          globalShortcut: 'Alt+Shift+G',
-          cliWorkingDir: '',
-        },
-        autoOpenCompanion: data.integrations.autoOpenCompanion ?? true,
-      },
-    },
-  };
+  const warnings: string[] = [];
+  if (isHubBundle && obj.redactedSecrets) {
+    warnings.push('此备份已脱敏，仅为地址匹配的服务保留本地 API Key 与 MCP 鉴权头。');
+  }
+  return { ok: true, warnings, state: normalizeHubState(data) };
 }

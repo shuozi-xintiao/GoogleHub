@@ -15,7 +15,7 @@ import type {
 
 export * from './agent';
 
-export const HUB_SCHEMA_VERSION = 5 as const;
+export const HUB_SCHEMA_VERSION = 6 as const;
 
 export interface HubPersistedState {
   schemaVersion: number;

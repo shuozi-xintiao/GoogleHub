@@ -22,7 +22,7 @@ export type AgentFocusMode = 'all' | 'dev' | 'creator';
 
 export type ActiveNav = 'chat' | 'group' | 'perks' | 'automations' | 'artifacts';
 
-export type ThinkingLevel = 'low' | 'medium' | 'high';
+export type ThinkingLevel = 'low' | 'medium' | 'high' | 'xhigh';
 
 export type GroupAgentId = 'architect' | 'engineer' | 'designer' | 'critic';
 
@@ -150,6 +150,7 @@ export interface PerkUsageRecord {
 }
 
 export interface GeminiApiSettings {
+  catalog?: import('@/data/models').ApiModel[];
   apiKey: string;
   defaultModel: string;
   baseUrl?: string;

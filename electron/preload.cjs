@@ -26,6 +26,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   getDesktopPrefs: () => ipcRenderer.invoke('desktop:get-prefs'),
   updateDesktopPrefs: (patch) => ipcRenderer.invoke('desktop:update-prefs', patch),
 
+  geminiModels: (req) => ipcRenderer.invoke('gemini:models', req),
   geminiGenerate: (req) => ipcRenderer.invoke('gemini:generate', req),
   geminiAgentTurn: (req) => ipcRenderer.invoke('gemini:agent-turn', req),
   geminiGenerateImage: (req) => ipcRenderer.invoke('gemini:generate-image', req),
@@ -37,11 +38,18 @@ contextBridge.exposeInMainWorld('electronAPI', {
   cliRun: (req) => ipcRenderer.invoke('cli:run', req),
   cliOpenTerminal: (req) => ipcRenderer.invoke('cli:open-terminal', req),
 
+  watchWorkspace: (req) => ipcRenderer.invoke('workspace:watch', req),
+  finishWorkspace: (req) => ipcRenderer.invoke('workspace:finish', req),
+  onWorkspaceSource: (cb) => subscribe('workspace:source', cb),
+  previewProject: (req) => ipcRenderer.invoke('workspace:preview', req),
+  stopPreview: () => ipcRenderer.invoke('workspace:preview-stop'),
   fsListDir: (req) => ipcRenderer.invoke('fs:list-dir', req),
   fsReadFile: (req) => ipcRenderer.invoke('fs:read-file', req),
   fsWriteFile: (req) => ipcRenderer.invoke('fs:write-file', req),
   fsReadImageBase64: (req) => ipcRenderer.invoke('fs:read-image-base64', req),
 
+  googleConnection: (action, service) => ipcRenderer.invoke('google:connection', action, service),
+  googleExecute: (req) => ipcRenderer.invoke('google:execute', req),
   engineDetect: () => ipcRenderer.invoke('engine:detect'),
   engineAbort: (requestId) => ipcRenderer.invoke('engine:abort', requestId),
   onEngineChunk: (cb) => subscribe('engine:chunk', cb),

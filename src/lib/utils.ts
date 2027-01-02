@@ -30,14 +30,7 @@ export function formatRelativeTime(iso: string | undefined, nowMs: number): stri
   return `${Math.floor(days / 30)} 个月前`;
 }
 
-export function isSafeHttpUrl(raw: string): boolean {
-  try {
-    const parsed = new URL(raw);
-    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
-  } catch {
-    return false;
-  }
-}
+export { isSafeHttpUrl } from '../../shared/http.cjs';
 
 export async function copyToClipboard(text: string): Promise<boolean> {
   try {

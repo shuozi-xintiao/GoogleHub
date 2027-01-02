@@ -20,8 +20,5 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: TypeScript typecheck
-        run: npx tsc --noEmit
-
-      - name: Next.js static export build
-        run: npm run build
+      - name: Lint, typecheck and build static export
+        run: npm run check
