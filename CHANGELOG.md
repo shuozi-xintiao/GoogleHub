@@ -22,6 +22,8 @@
 
 [连接与验证指南](https://github.com/shuozi-xintiao/GoogleHub/blob/v1.6.0/docs/google-services.md) · [完整变更](https://github.com/shuozi-xintiao/GoogleHub/compare/v1.5.0...v1.6.0) · [问题反馈](https://github.com/shuozi-xintiao/GoogleHub/issues)
 
-### 微信联系作者
+### 联系作者
+
+邮箱：[liu655305@gmail.com](mailto:liu655305@gmail.com) · 微信请扫码
 
 ![作者微信二维码](https://raw.githubusercontent.com/shuozi-xintiao/GoogleHub/v1.6.0/docs/wechat-qr.jpg)

@@ -88,6 +88,8 @@ npx electron .
 
 GoogleHub 是独立社区项目，与 Google LLC 及其关联公司无隶属、合作或背书关系。各产品名称和商标归各自权利人所有。
 
-### 微信联系作者
+### 联系作者
+
+邮箱：[liu655305@gmail.com](mailto:liu655305@gmail.com) · 微信请扫码
 
 <img src="./docs/wechat-qr.jpg" alt="作者微信二维码" width="240" />
