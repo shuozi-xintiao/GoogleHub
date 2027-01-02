@@ -7,7 +7,16 @@
 
 [下载发布版](https://github.com/shuozi-xintiao/GoogleHub/releases/latest) · [连接 Google 服务](docs/google-services.md) · [开发与打包](docs/development.md) · [反馈问题](https://github.com/shuozi-xintiao/GoogleHub/issues)
 
-**[v1.7.0 更新日志](CHANGELOG.md)** · [Windows 安装版](https://github.com/shuozi-xintiao/GoogleHub/releases/download/v1.7.0/GoogleHub-Setup.exe) · [Windows 免安装版](https://github.com/shuozi-xintiao/GoogleHub/releases/download/v1.7.0/GoogleHub-Portable.exe)
+## 下载 GoogleHub v1.7.0
+
+| 系统 | 处理器 | 下载（任选一种） |
+| --- | --- | --- |
+| Windows | x64 | [安装版 EXE](https://github.com/shuozi-xintiao/GoogleHub/releases/download/v1.7.0/GoogleHub-Setup.exe) · [免安装版 EXE](https://github.com/shuozi-xintiao/GoogleHub/releases/download/v1.7.0/GoogleHub-Portable.exe) |
+| macOS | Apple Silicon（M 系列） | [DMG](https://github.com/shuozi-xintiao/GoogleHub/releases/download/v1.7.0/GoogleHub-1.7.0-mac-arm64.dmg) · [ZIP](https://github.com/shuozi-xintiao/GoogleHub/releases/download/v1.7.0/GoogleHub-1.7.0-mac-arm64.zip) |
+| macOS | Intel | [DMG](https://github.com/shuozi-xintiao/GoogleHub/releases/download/v1.7.0/GoogleHub-1.7.0-mac-x64.dmg) · [ZIP](https://github.com/shuozi-xintiao/GoogleHub/releases/download/v1.7.0/GoogleHub-1.7.0-mac-x64.zip) |
+| Linux | x64 | [AppImage](https://github.com/shuozi-xintiao/GoogleHub/releases/download/v1.7.0/GoogleHub-1.7.0-linux-x86_64.AppImage) · [DEB](https://github.com/shuozi-xintiao/GoogleHub/releases/download/v1.7.0/GoogleHub-1.7.0-linux-amd64.deb) |
+
+[v1.7.0 更新日志](CHANGELOG.md) · [完整发布页](https://github.com/shuozi-xintiao/GoogleHub/releases/tag/v1.7.0)
 
 > **下载后点 Star 有惊喜！** 在 [GitHub 仓库](https://github.com/shuozi-xintiao/GoogleHub) 右上角点亮 Star，再回到应用侧边栏选择「送一颗 Star → 我已点星，拆礼物」。安装版和免安装版都能参加，跳过不影响使用。
 
@@ -15,7 +24,7 @@
 
 ## 第一次使用
 
-1. **启动桌面版。** Windows x64 可选便携版 `GoogleHub-Portable.exe` 或安装版 `GoogleHub-Setup.exe`。macOS、Linux 的可用包以对应 Release 的 Assets 为准。
+1. **启动桌面版。** 在上表中按系统和处理器选择一个版本。Windows 免安装版下载后可直接运行。
 2. **选择对话引擎。** 本机已有 Antigravity 的用户，可先在终端执行 `agy login --status`，未登录时执行 `agy login`。也可在「设置 → Gemini API」填入密钥并「测试并保存」，或选择已完成登录的 Gemini CLI。
 3. **开启输入框下方的「自动调度」。** 在对话中直接描述目标。想查看某项服务的连接状态，打开左侧「权益中心」。
 
