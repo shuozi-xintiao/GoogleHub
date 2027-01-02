@@ -9,7 +9,7 @@ function subscribe(channel, callback) {
 contextBridge.exposeInMainWorld('electronAPI', {
   isDesktop: true,
   platform: process.platform,
-  appVersion: '1.5.0',
+  appVersion: '1.6.0',
 
   windowMinimize: () => ipcRenderer.invoke('window:minimize'),
   windowToggleMaximize: () => ipcRenderer.invoke('window:toggle-maximize'),

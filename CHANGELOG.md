@@ -1,0 +1,27 @@
+# 更新日志
+
+## GoogleHub v1.6.0 · 工具直连与实时开发工作台
+
+### Windows 下载
+
+- [安装版 GoogleHub-Setup.exe](https://github.com/shuozi-xintiao/GoogleHub/releases/download/v1.6.0/GoogleHub-Setup.exe)：适合长期使用，可选择安装目录。
+- [免安装版 GoogleHub-Portable.exe](https://github.com/shuozi-xintiao/GoogleHub/releases/download/v1.6.0/GoogleHub-Portable.exe)：下载后直接运行。
+
+两种版本均适用于 Windows x64，任选其一即可。升级前建议在设置中导出本地数据。
+
+### 本次更新
+
+- **工具直连**：在对话中查询 Antigravity 配额、YouTube 公开视频信息，或调用已授权的 Drive、Gemini Notebook 和 Colab。展开「工具调用」可查看每一步的结果。
+- **实时开发面板**：右侧跟随生成中的代码和工作区文件变化，支持暂停跟随、编辑与保存。完成后可预览静态页面，或为已安装依赖的 Vite、Next.js、Astro 项目自动启动本地服务。
+- **账号与权益**：顶栏展示 Antigravity 账号、模型组剩余额度及重置时间。权益中心区分连接、测试与实际调用，打开网页和生成本地笔记本不计入云端调用次数。
+- **桌面体验**：重构工作台布局与心跳标识，优化代码海、指针涟漪和思考等级控件。移除 Computer Use 与语音控制入口，网页面板只用于手动浏览。
+
+### 升级须知
+
+旧版权益次数按新统计口径重置。Drive、Notebook、Colab 需要分别授权；Gemini API 与网页订阅额度分开。生成本地笔记本不代表已使用云端 GPU。
+
+[连接与验证指南](https://github.com/shuozi-xintiao/GoogleHub/blob/v1.6.0/docs/google-services.md) · [完整变更](https://github.com/shuozi-xintiao/GoogleHub/compare/v1.5.0...v1.6.0) · [问题反馈](https://github.com/shuozi-xintiao/GoogleHub/issues)
+
+### 微信联系作者
+
+![作者微信二维码](https://raw.githubusercontent.com/shuozi-xintiao/GoogleHub/v1.6.0/docs/wechat-qr.jpg)

@@ -7,8 +7,7 @@
 
 [下载发布版](https://github.com/shuozi-xintiao/GoogleHub/releases/latest) · [连接 Google 服务](docs/google-services.md) · [开发与打包](docs/development.md) · [反馈问题](https://github.com/shuozi-xintiao/GoogleHub/issues)
 
-> [!IMPORTANT]
-> 本文介绍 `main` 分支。新版工具调用和实时开发面板是在 [v1.5.0](https://github.com/shuozi-xintiao/GoogleHub/releases/tag/v1.5.0) 之后加入的。[比较改动](https://github.com/shuozi-xintiao/GoogleHub/compare/v1.5.0...main) · [从源码运行新版](docs/development.md)
+**[v1.6.0 更新日志](CHANGELOG.md)** · [Windows 安装版](https://github.com/shuozi-xintiao/GoogleHub/releases/download/v1.6.0/GoogleHub-Setup.exe) · [Windows 免安装版](https://github.com/shuozi-xintiao/GoogleHub/releases/download/v1.6.0/GoogleHub-Portable.exe)
 
 ## 第一次使用
 
@@ -89,9 +88,6 @@ npx electron .
 
 GoogleHub 是独立社区项目，与 Google LLC 及其关联公司无隶属、合作或背书关系。各产品名称和商标归各自权利人所有。
 
-<details>
-<summary>微信联系作者</summary>
+### 微信联系作者
 
 <img src="./docs/wechat-qr.jpg" alt="作者微信二维码" width="240" />
-
-</details>
